@@ -34,7 +34,7 @@ export default function HotelJsonLd() {
         url: siteUrl,
         image: SITE_OG_IMAGE_URL,
         telephone: "+254721929446",
-        email: "lemachstudios@gmail.com",
+        email: "lemachstudioapartments@gmail.com",
         foundingDate: "2010",
         checkinTime: "14:00",
         checkoutTime: "11:00",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, ShoppingCart, ChevronDown } from "lucide-react";
@@ -9,10 +9,24 @@ import { useCart } from "@/context/CartContext";
 import CartDrawer from "./CartDrawer";
 import { SITE_LOGO_URL } from "@/lib/site";
 
-export default function Header() {
+export default function Header({ variant = "solid" }: { variant?: "solid" | "overlay" }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { totalItems } = useCart();
+  const onImage = variant === "overlay" && !scrolled && !isMenuOpen;
+
+  useEffect(() => {
+    if (variant !== "overlay") return;
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [variant]);
+
+  const linkTone = onImage
+    ? "text-white hover:text-secondary"
+    : "text-gray-700 hover:text-primary";
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -42,11 +56,15 @@ export default function Header() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md shadow-md">
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+          onImage ? "bg-transparent shadow-none" : "bg-white/95 backdrop-blur-md shadow-md"
+        }`}
+      >
         <nav className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center">
-              <div className="h-16 w-auto">
+              <div className="h-12 w-auto sm:h-16">
                 <Image
                   src={SITE_LOGO_URL}
                   alt="Le Mach Hotel & Conferences"
@@ -68,7 +86,7 @@ export default function Header() {
                       {link.href !== "#" ? (
                         <Link
                           href={link.href}
-                          className="text-gray-700 hover:text-primary font-medium flex items-center gap-1"
+                          className={`${linkTone} font-medium flex items-center gap-1`}
                         >
                           {link.label}
                           <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
@@ -76,7 +94,7 @@ export default function Header() {
                       ) : (
                         <button
                           type="button"
-                          className="text-gray-700 hover:text-primary font-medium flex items-center gap-1 cursor-pointer"
+                          className={`${linkTone} font-medium flex items-center gap-1 cursor-pointer`}
                         >
                           {link.label}
                           <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
@@ -101,7 +119,7 @@ export default function Header() {
                   ) : (
                     <Link
                       href={link.href}
-                      className="text-gray-700 hover:text-primary font-medium"
+                      className={`${linkTone} font-medium`}
                     >
                       {link.label}
                     </Link>
@@ -113,7 +131,7 @@ export default function Header() {
             <div className="flex items-center gap-2 sm:gap-4">
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="relative p-2 text-gray-700 hover:text-primary transition-colors"
+                className={`relative p-2 transition-colors ${onImage ? "text-white hover:text-secondary" : "text-gray-700 hover:text-primary"}`}
               >
                 <ShoppingCart className="w-6 h-6" />
                 {totalItems > 0 && (
@@ -125,14 +143,14 @@ export default function Header() {
 
               <Link
                 href="/booking"
-                className="hidden md:block bg-logo text-primary px-6 py-2 rounded-full font-medium hover:bg-primary hover:text-white transition-all shadow-md"
+                className="hidden rounded-sm bg-secondary px-5 py-2 font-dosis text-[15px] font-medium text-stone-900 transition-colors hover:bg-primary hover:text-white md:block"
               >
                 Book Now
               </Link>
 
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="lg:hidden p-2 text-gray-700"
+                className={`lg:hidden p-2 ${onImage ? "text-white" : "text-gray-700"}`}
               >
                 {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -147,9 +165,9 @@ export default function Header() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden bg-white border-t"
+              className="lg:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t bg-white"
             >
-              <div className="container mx-auto px-4 py-4 space-y-2">
+              <div className="container mx-auto space-y-2 px-4 py-4 pb-8">
                 {navLinks.map((link) => (
                   <div key={link.label}>
                     {link.submenu ? (
@@ -189,7 +207,7 @@ export default function Header() {
                 ))}
                 <Link
                   href="/booking"
-                  className="block mt-4 bg-logo text-primary px-6 py-2 rounded-full font-medium text-center hover:bg-primary hover:text-white transition-all shadow-md"
+                  className="mt-4 block rounded-sm bg-secondary px-6 py-2.5 text-center font-dosis text-[15px] font-medium text-stone-900 transition-colors hover:bg-primary hover:text-white"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Book Now

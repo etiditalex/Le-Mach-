@@ -37,7 +37,7 @@ export default function DiningVenues() {
     <section id="dining" className="bg-[#F6F3EE] py-16 sm:py-20 lg:py-24">
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div className="max-w-xl">
+          <div className="mx-auto max-w-xl text-center">
             <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#C99700] sm:text-xs">
               Restaurant &amp; Bar
             </p>
@@ -49,7 +49,7 @@ export default function DiningVenues() {
                 and the bar
               </span>
             </h2>
-            <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[#6B6B6B] sm:text-base">
+            <p className="mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-[#6B6B6B] sm:text-base">
               From breakfast through dinner, and drinks at the bar, Lemach serves local and
               international flavour in the heart of Kilifi.
             </p>

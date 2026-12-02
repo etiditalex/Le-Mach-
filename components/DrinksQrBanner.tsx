@@ -45,7 +45,7 @@ export default function DrinksQrBanner() {
 
   return (
     <aside
-      className="fixed bottom-4 right-4 z-[140] w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-gray-200 bg-white/95 p-3 shadow-2xl backdrop-blur"
+      className="fixed bottom-4 right-4 z-[140] hidden w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-gray-200 bg-white/95 p-3 shadow-2xl backdrop-blur md:block"
       aria-label="Drinks menu QR code"
     >
       <div className="flex items-start justify-between gap-3">

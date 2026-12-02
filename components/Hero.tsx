@@ -1,127 +1,53 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import Link from "next/link";
 
 const slides = [
-  { id: 1, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406340/LEMACHGARDENS99of562_d80jsm.jpg" },
+  { id: 1, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406693/LEMACHGARDENS136of562_u52vrl.jpg" },
   { id: 2, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406693/LEMACHGARDENS167of562_jtecbr.jpg" },
   { id: 3, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406091/LEMACHGARDENS190of562_sdatzg.jpg" },
   { id: 4, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773405758/LEMACHGARDENS272of562_oerxub.jpg" },
   { id: 5, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406693/LEMACHGARDENS12of562_ddnbmc.jpg" },
-  { id: 6, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406693/LEMACHGARDENS136of562_u52vrl.jpg" },
+  { id: 6, image: "https://res.cloudinary.com/dyfnobo9r/image/upload/v1773406340/LEMACHGARDENS99of562_d80jsm.jpg" },
 ];
 
 export default function Hero() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(timer);
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-  };
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setCurrentSlide(i => (i + 1) % slides.length), 6500);
+    return () => window.clearInterval(timer);
+  }, [playing]);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-  };
+  function step(direction: number) {
+    setPlaying(false);
+    setCurrentSlide(i => (i + direction + slides.length) % slides.length);
+  }
 
   return (
-    <section className="relative min-h-[62vh] sm:min-h-[75vh] md:min-h-[86vh] mt-16 overflow-hidden">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentSlide}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-          className="absolute inset-0"
-        >
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${slides[currentSlide].image})` }}
-          >
-            <div className="absolute inset-0 bg-black/40" />
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Overlay: pinned to bottom-left corner (absolute so it stays bottom, not top) */}
-      <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none">
-        <div className="pointer-events-auto container mx-auto px-4 md:px-6 lg:px-8 pb-24 sm:pb-28 md:pb-32 text-white">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide}
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -12, opacity: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="flex flex-col gap-3 sm:gap-4 items-start text-left"
-            >
-              <div className="flex flex-col items-start">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-sans font-bold tracking-tight text-white drop-shadow-md leading-tight">
-                  <span className="block">Le Mach Hotels</span>
-                  <span className="block">Apartments</span>
-                </h1>
-              </div>
-              <motion.div
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.45, delay: 0.15, ease: "easeOut" }}
-                className="pl-1 md:pl-2"
-              >
-                <Link
-                  href="/booking"
-                  className="inline-block bg-logo text-primary font-semibold uppercase tracking-wider text-sm sm:text-base px-5 py-2.5 sm:px-8 sm:py-3 border border-white/40 shadow-lg rounded-none"
-                >
-                  Book Now
-                </Link>
-              </motion.div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+    <section aria-label="Le Mach Hotel" className="relative isolate mt-16 grid min-h-[76svh] place-items-center overflow-hidden bg-stone-800 text-center text-white md:min-h-[82svh]">
+      <div key={currentSlide} className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url(" + slides[currentSlide].image.replace("/upload/", "/upload/f_auto,q_auto,w_1920/") + ")" }} />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/20 via-black/45 to-black/55" />
+      <div className="px-6 py-24">
+        <p className="mb-6 text-xs font-semibold uppercase tracking-[.35em]">Kilifi County, Kenya</p>
+        <h1 className="font-serif text-6xl font-normal leading-[.96] sm:text-8xl lg:text-9xl">Le Mach Hotels<br /><em className="font-normal">&amp; Apartments</em></h1>
+        <Link href="/booking" className="mt-9 inline-block bg-secondary px-9 py-4 text-xs font-bold uppercase tracking-[.18em] text-stone-900 hover:bg-secondary-light">Book your stay</Link>
       </div>
-
-      {/* Navigation Buttons */}
-      <button
-        onClick={prevSlide}
-        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-white/30 transition-colors"
-        aria-label="Previous slide"
-      >
-        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-      </button>
-      <button
-        onClick={nextSlide}
-        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 backdrop-blur-sm text-white p-2 sm:p-3 rounded-full hover:bg-white/30 transition-colors"
-        aria-label="Next slide"
-      >
-        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-      </button>
-
-      {/* Indicators */}
-      <div className="absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => goToSlide(index)}
-            className={`h-2 rounded-full transition-all ${
-              index === currentSlide ? "w-8 bg-white" : "w-2 bg-white/50"
-            }`}
-            aria-label={`Go to slide ${index + 1}`}
-          />
-        ))}
+      <div className="absolute bottom-7 flex items-center gap-3">
+        <button className="p-2" aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft /></button>
+        <span className="text-xs tabular-nums tracking-widest">{currentSlide + 1} / {slides.length}</span>
+        <button className="p-2" aria-label="Next photo" onClick={() => step(1)}><ChevronRight /></button>
+        <button className="border-l border-white/50 px-3 py-2" aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
       </div>
     </section>
   );
 }
-

@@ -182,15 +182,15 @@ export default function DealsPage() {
                     </span>
                   </div>
                 </div>
-                <div className="p-8 lg:p-12 text-white">
-                  <h2 className="text-4xl font-sans font-bold mb-4">{featuredDeal.title}</h2>
+                <div className="p-5 text-white sm:p-8 lg:p-12">
+                  <h2 className="mb-4 font-sans text-3xl font-bold sm:text-4xl">{featuredDeal.title}</h2>
                   <p className="text-lg mb-6 opacity-90">{featuredDeal.description}</p>
                   
                   <div className="grid grid-cols-2 gap-4 mb-6">
                     {featuredDeal.features.map((feature, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <feature.icon className="w-5 h-5" />
-                        <span className="text-sm">{feature.text}</span>
+                      <div key={index} className="flex min-w-0 items-center gap-2">
+                        <feature.icon className="h-5 w-5 shrink-0" />
+                        <span className="text-sm leading-snug">{feature.text}</span>
                       </div>
                     ))}
                   </div>

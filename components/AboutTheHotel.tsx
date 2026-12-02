@@ -59,10 +59,10 @@ export default function AboutTheHotel() {
   return (
     <section id="about-the-hotel" className="bg-white py-16 sm:py-20 lg:py-24">
       <div className="container mx-auto px-4 md:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-stretch lg:gap-14 xl:gap-16">
-          <div className="max-w-xl">
+        <div className="mx-auto max-w-6xl text-center">
+          <div className="mx-auto max-w-2xl">
             <p className="mb-5 text-[11px] font-medium uppercase tracking-[0.28em] text-[#C99700] sm:text-xs">
-              About the hotel
+              Welcome
             </p>
 
             <h2 className="font-serif leading-[1.05] text-[#1C2430]">
@@ -97,10 +97,10 @@ export default function AboutTheHotel() {
               className="mt-8 inline-flex items-center gap-2.5 border border-[#1C2430] px-5 py-3 text-[12px] font-medium uppercase tracking-[0.18em] text-[#1C2430] transition-colors hover:border-primary hover:bg-primary hover:text-white"
             >
               <Play className="h-3 w-3 fill-current" aria-hidden />
-              Watch hotel video
+              View hotel tour
             </button>
 
-            <div className="mt-8 flex items-center gap-3 bg-logo px-4 py-3.5 text-primary-dark">
+            <div className="mx-auto mt-6 w-fit flex items-center gap-3 bg-logo px-4 py-3.5 text-primary-dark">
               <Award className="h-5 w-5 shrink-0 text-primary" aria-hidden />
               <p className="text-sm font-medium leading-snug sm:text-[15px]">
                 Best Hotel in Kilifi County — Tourism Excellence
@@ -108,14 +108,12 @@ export default function AboutTheHotel() {
             </div>
           </div>
 
-          <div className="relative aspect-[5/4] w-full overflow-hidden sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[520px]">
-            <Image
-              src={HOTEL_IMAGE}
-              alt="Lemach Hotel exterior with palms and courtyard in Kilifi County"
-              fill
-              sizes="(min-width: 1024px) 52vw, 100vw"
-              className="object-cover object-center"
-            />
+          <div className="mt-12 grid gap-3 sm:grid-cols-[1fr_1.25fr_1fr] sm:items-center">
+            {tourFrames.slice(0, 3).map((photo, index) => (
+              <div key={photo.src} className={index === 1 ? "relative aspect-[3/2] sm:aspect-[4/5]" : "relative aspect-[2/1] sm:aspect-square"}>
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
+              </div>
+            ))}
           </div>
         </div>
       </div>

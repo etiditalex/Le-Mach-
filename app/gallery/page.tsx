@@ -69,10 +69,10 @@ export default function GalleryPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-12"
           >
-            <h1 className="text-5xl font-sans font-bold text-primary mb-4">
+            <h1 className="mb-4 font-sans text-4xl font-bold text-primary sm:text-5xl">
               Photo Gallery
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="mx-auto max-w-2xl text-lg text-gray-600 sm:text-xl">
               Explore our beautiful hotel through stunning photographs of our rooms, facilities, and amenities
             </p>
           </motion.div>
@@ -123,10 +123,10 @@ export default function GalleryPage() {
                     className="object-cover transition-transform duration-300 group-hover:scale-110"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-100 transition-opacity duration-300 sm:opacity-0 sm:group-hover:opacity-100" />
                   {image.title && (
-                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                      <h3 className="font-semibold text-lg">{image.title}</h3>
+                    <div className="absolute bottom-0 left-0 right-0 translate-y-0 p-4 text-white transition-transform duration-300 sm:translate-y-full sm:group-hover:translate-y-0">
+                      <h3 className="text-lg font-semibold">{image.title}</h3>
                     </div>
                   )}
                 </motion.div>

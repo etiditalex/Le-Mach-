@@ -110,10 +110,10 @@ export default function CookiesPage() {
             <div className="bg-gradient-to-r from-primary to-secondary w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
               <Cookie className="w-10 h-10 text-white" />
             </div>
-            <h1 className="text-5xl font-sans font-bold text-primary mb-4">
+            <h1 className="mb-4 font-sans text-4xl font-bold text-primary sm:text-5xl">
               Cookie Policy
             </h1>
-            <p className="text-xl text-gray-600">
+            <p className="text-lg text-gray-600 sm:text-xl">
               Last Updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </motion.div>
@@ -358,7 +358,7 @@ export default function CookiesPage() {
               If you have any questions about this Cookie Policy or our use of cookies, please contact us:
             </p>
             <div className="space-y-2 text-lg">
-              <p><strong>Email:</strong> lemachstudios@gmail.com</p>
+              <p><strong>Email:</strong> lemachstudioapartments@gmail.com</p>
               <p><strong>Phone:</strong> +254 721 929446</p>
               <p><strong>Address:</strong> B69, Kilifi County, Kenya</p>
             </div>

@@ -222,7 +222,7 @@ export default function RoomDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <h1 className="text-5xl font-sans font-bold text-primary mb-4">{room.name}</h1>
+            <h1 className="mb-4 font-sans text-4xl font-bold leading-tight text-primary sm:text-5xl">{room.name}</h1>
             <div className="flex items-baseline gap-2 mb-4">
               <span className="text-sm text-gray-500">From</span>
               <span className="text-4xl font-bold text-primary">

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bed, Droplet, Leaf, Users, Utensils, Wifi, Wind } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import AccommodationHero from "@/components/AccommodationHero";
 
 const cld = (src: string, width = "w_1200") =>
   src.replace("/image/upload/", `/image/upload/f_auto,q_auto,${width}/`);
@@ -72,9 +71,10 @@ const rooms: {
 export default function Accommodation() {
   return (
     <section id="accommodation" className="bg-white">
-      <AccommodationHero />
+      
 
       <div className="container mx-auto px-4 py-16 sm:py-20 md:px-6 lg:px-8 lg:py-24">
+        <header className="mb-7 text-center"><p className="font-serif text-2xl italic text-primary-dark">Accommodation</p><h2 className="mt-2 font-serif text-5xl sm:text-6xl">Rooms among the gardens</h2></header>
         <p className="mx-auto max-w-xl text-center text-[15px] leading-relaxed text-[#6B6B6B] sm:text-base">
           Every room includes free WiFi, air conditioning, a private bathroom with hot
           water, and a smart TV. Some rooms also have a private balcony looking over the
@@ -83,7 +83,7 @@ export default function Accommodation() {
 
         <div className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-6 md:mt-16 md:grid-cols-3 md:gap-5 lg:gap-6">
           {rooms.map((room) => (
-            <article key={room.id} className="flex flex-col bg-[#F7F4EF] p-3 sm:p-3.5">
+            <article key={room.id} className="flex flex-col bg-white pb-4 shadow-sm">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <Image
                   src={room.image}
@@ -94,7 +94,7 @@ export default function Accommodation() {
                 />
               </div>
 
-              <div className="flex flex-1 flex-col px-2 pb-2 pt-5 sm:px-3">
+              <div className="flex flex-1 flex-col px-5 pb-2 pt-5 sm:px-6">
                 <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C99700]">
                   {room.view}
                 </p>

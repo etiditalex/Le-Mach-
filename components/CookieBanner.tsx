@@ -149,7 +149,7 @@ export default function CookieBanner() {
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
           >
             <div className="max-w-2xl w-full">
-              <div className="bg-gradient-to-br from-primary to-secondary rounded-lg shadow-2xl overflow-hidden relative">
+              <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg bg-gradient-to-br from-primary to-secondary shadow-2xl">
                 {/* Close Button - Note: Users should make a choice, but X button is available for UX */}
                 <button
                   onClick={() => {
@@ -164,8 +164,8 @@ export default function CookieBanner() {
 
                 {/* Main Banner Content */}
                 {!showSettings ? (
-                  <div className="p-8 md:p-10">
-                    <h3 className="text-3xl md:text-4xl font-bold text-white mb-6 uppercase tracking-wide">
+                  <div className="p-5 sm:p-8 md:p-10">
+                    <h3 className="mb-4 pr-10 text-2xl font-bold uppercase tracking-wide text-white sm:mb-6 sm:text-3xl md:text-4xl">
                       COOKIES & PRIVACY
                     </h3>
                     
@@ -204,7 +204,7 @@ export default function CookieBanner() {
                   </div>
                 ) : (
                   /* Settings Panel */
-                  <div className="p-8 md:p-10">
+                  <div className="p-5 sm:p-8 md:p-10">
                     <div className="flex items-center justify-between mb-6">
                       <h3 className="text-3xl md:text-4xl font-bold text-white uppercase tracking-wide flex items-center gap-3">
                         <Settings className="w-8 h-8" />

@@ -167,8 +167,8 @@ function BookingForm() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-12"
           >
-            <h1 className="text-5xl font-sans font-bold text-primary mb-4">Book Your Stay</h1>
-            <p className="text-xl text-gray-600">
+            <h1 className="mb-4 font-sans text-4xl font-bold text-primary sm:text-5xl">Book Your Stay</h1>
+            <p className="text-lg text-gray-600 sm:text-xl">
               Reserve your perfect room at Lemach Hotel
             </p>
           </motion.div>
@@ -179,7 +179,7 @@ function BookingForm() {
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="bg-white p-8 rounded-lg shadow-md"
+                className="rounded-lg bg-white p-5 shadow-md sm:p-8"
               >
                 <h2 className="text-2xl font-sans font-bold text-gray-800 mb-6">
                   {step === "form" ? "Booking information" : "Payment"}

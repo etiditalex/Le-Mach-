@@ -125,7 +125,7 @@ export default function BarRestaurantPage() {
                 value={brandSearch}
                 onChange={(e) => setBrandSearch(e.target.value)}
                 placeholder="Search drinks..."
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-base focus:border-transparent focus:ring-2 focus:ring-primary"
               />
               <div className="overflow-x-auto">
                 <div className="min-w-max flex items-center gap-3">

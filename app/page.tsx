@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Hero from "@/components/Hero";
-import AvailabilitySearch from "@/components/AvailabilitySearch";
-import AboutTheHotel from "@/components/AboutTheHotel";
-import Accommodation from "@/components/Accommodation";
-import StayQuote from "@/components/StayQuote";
-import DiningVenues from "@/components/DiningVenues";
-import Experiences from "@/components/Experiences";
-import GalleryGlimpse from "@/components/GalleryGlimpse";
-import GoogleReviews from "@/components/GoogleReviews";
-import BookYourStay from "@/components/BookYourStay";
+import HomeHero from "@/components/home/HomeHero";
+import HomeWelcome from "@/components/home/HomeWelcome";
+import HomeOffers from "@/components/home/HomeOffers";
+import HomeRooms from "@/components/home/HomeRooms";
+import HomeServices from "@/components/home/HomeServices";
+import HomeTestimonials from "@/components/home/HomeTestimonials";
+import HomeHighlights from "@/components/home/HomeHighlights";
+import HomeStories from "@/components/home/HomeStories";
+import HomeFaq from "@/components/home/HomeFaq";
+import HomePlan from "@/components/home/HomePlan";
 
 export const metadata: Metadata = {
   title: {
@@ -39,20 +39,19 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="w-full min-w-0 overflow-x-hidden">
+    <main className="w-full min-w-0 overflow-x-hidden bg-white">
       <Header />
-      <Hero />
-      <AvailabilitySearch />
-      <AboutTheHotel />
-      <Accommodation />
-      <StayQuote />
-      <DiningVenues />
-      <Experiences />
-      <GalleryGlimpse />
-      <GoogleReviews />
-      <BookYourStay />
+      <HomeHero />
+      <HomeWelcome />
+      <HomeOffers />
+      <HomeRooms />
+      <HomeServices />
+      <HomeTestimonials />
+      <HomeHighlights />
+      <HomeStories />
+      <HomeFaq />
+      <HomePlan />
       <Footer />
     </main>
   );
 }
-
