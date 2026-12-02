@@ -62,7 +62,7 @@ export const coreDiscoveryKeywords = unique([
   "hotel off B69 Highway Kilifi",
 ]);
 
-export function keywords(...groups: readonly string[][]): string[] {
+export function keywords(...groups: readonly (readonly string[])[]): string[] {
   return unique(groups.flat());
 }
 
@@ -113,6 +113,6 @@ export function discoveryMetadata({
   };
 }
 
-function unique(values: string[]): string[] {
+function unique(values: readonly string[]): string[] {
   return [...new Set(values)];
 }
