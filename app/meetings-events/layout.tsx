@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
+import { discoveryKeywords, discoveryMetadata, keywords } from "@/lib/discovery";
 
-export const metadata: Metadata = {
-  title: "Meetings & Events",
+export const metadata = discoveryMetadata({
+  title: "Meetings & Conferences in Kilifi",
   description:
-    "Host meetings, conferences, and events at Lemach Hotel & Accommodations, Kilifi County, Kenya. Professional venues and catering.",
-  openGraph: {
-    title: "Meetings & Events | Lemach Hotel & Accommodations",
-    description:
-      "Host meetings and events at Lemach Hotel in Kilifi County, Kenya. Professional facilities and catering.",
-    url: "https://lemach.co.ke/meetings-events",
-  },
-};
+    "Host a meeting or celebration at Lemach Hotel in Kilifi County, on the Kenya coast. The conference hall holds up to 100 guests, with a boardroom and catering.",
+  path: "/meetings-events",
+  keywords: keywords(discoveryKeywords.brand, discoveryKeywords.meetings, discoveryKeywords.coast, discoveryKeywords.stays),
+});
 
 export default function MeetingsEventsLayout({
   children,

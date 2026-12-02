@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
+import { discoveryKeywords, discoveryMetadata, keywords } from "@/lib/discovery";
 
-export const metadata: Metadata = {
-  title: "Rooms & Accommodation",
+export const metadata = discoveryMetadata({
+  title: "Hotel Rooms & Stays in Kilifi",
   description:
-    "Explore rooms and suites at Lemach Hotel & Accommodations, Kilifi County, Kenya. Luxury accommodation with modern amenities.",
-  openGraph: {
-    title: "Rooms & Accommodation | Lemach Hotel & Accommodations",
-    description:
-      "Luxury rooms and suites at Lemach Hotel in Kilifi County, Kenya.",
-    url: "https://lemach.co.ke/rooms",
-  },
-};
+    "Hotel rooms and stays in Kilifi at Lemach Hotel, on the Kenya coast. Standard from KSh 4,500, a two-bedroom deluxe, and a family suite with breakfast.",
+  path: "/rooms",
+  keywords: keywords(discoveryKeywords.brand, discoveryKeywords.stays, discoveryKeywords.rooms, discoveryKeywords.coast),
+});
 
 export default function RoomsLayout({
   children,

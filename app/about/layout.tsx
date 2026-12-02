@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
+import { discoveryKeywords, discoveryMetadata, keywords } from "@/lib/discovery";
 
-export const metadata: Metadata = {
-  title: "About Us",
+export const metadata = discoveryMetadata({
+  title: "About Lemach Hotel in Kilifi",
   description:
-    "Learn about Lemach Hotel & Accommodations in Kilifi County, Kenya. Our story, mission, team, and commitment to exceptional hospitality.",
-  openGraph: {
-    title: "About Us | Lemach Hotel & Accommodations",
-    description:
-      "Learn about Lemach Hotel & Accommodations in Kilifi County, Kenya. Our story, mission, and commitment to exceptional hospitality.",
-    url: "https://lemach.co.ke/about",
-  },
-};
+    "Lemach Hotel has welcomed guests in Kilifi County since 2010. A stay on the Kenya coast, just off the B69 Highway, between Mombasa and Malindi.",
+  path: "/about",
+  keywords: keywords(discoveryKeywords.brand, discoveryKeywords.stays, discoveryKeywords.coast),
+});
 
 export default function AboutLayout({
   children,

@@ -1,16 +1,12 @@
-import type { Metadata } from "next";
+import { discoveryKeywords, discoveryMetadata, keywords } from "@/lib/discovery";
 
-export const metadata: Metadata = {
-  title: "Menu",
+export const metadata = discoveryMetadata({
+  title: "Restaurant Menu in Kilifi",
   description:
-    "View the food and beverage menu at Lemach Hotel & Accommodations, Kilifi County, Kenya. Order online or dine in.",
-  openGraph: {
-    title: "Menu | Lemach Hotel & Accommodations",
-    description:
-      "Food and beverage menu at Lemach Hotel in Kilifi County, Kenya.",
-    url: "https://lemach.co.ke/menu",
-  },
-};
+    "Food and drinks menu at Lemach Hotel in Kilifi County. Dine in or order from the hotel restaurant and bar on the Kenya coast.",
+  path: "/menu",
+  keywords: keywords(discoveryKeywords.brand, discoveryKeywords.dining, ["Lemach Hotel menu", "food in Kilifi"]),
+});
 
 export default function MenuLayout({
   children,

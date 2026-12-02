@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import FaqJsonLd from "@/components/FaqJsonLd";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getGoogleReviews } from "@/lib/google-reviews";
@@ -12,37 +12,31 @@ import HomeHighlights from "@/components/home/HomeHighlights";
 import HomeStories from "@/components/home/HomeStories";
 import HomeFaq from "@/components/home/HomeFaq";
 import HomePlan from "@/components/home/HomePlan";
+import { discoveryKeywords, discoveryMetadata, keywords } from "@/lib/discovery";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Lemach Hotel Kilifi | Hotel in Kilifi County, Kenya",
-  },
-  description:
-    "Stay at Lemach Hotel in Kilifi, Kenya. Rooms, a restaurant and bar, meetings, gardens, and a pool, just off the B69 Highway in Kilifi County.",
-  keywords: [
-    "Lemach Hotel Kilifi",
-    "hotel in Kilifi",
-    "Kilifi hotel",
-    "where to stay in Kilifi",
-    "accommodation in Kilifi County",
-    "Lemach Hotel",
-  ],
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "Lemach Hotel Kilifi | Hotel in Kilifi County, Kenya",
-    description:
-      "Stay at Lemach Hotel in Kilifi, Kenya. Rooms, dining, meetings, gardens, and a pool, just off the B69 Highway.",
-    url: "/",
-  },
-};
+const homeTitle = "Hotels & Stays in Kilifi | Lemach Hotel, Kenya Coast";
+const homeDescription =
+  "Looking for hotels and stays in Kilifi? Lemach Hotel is in Kilifi County on the Kenya coast, with rooms, a pool, dining, and meetings off the B69 Highway.";
+
+export const metadata: Metadata = discoveryMetadata({
+  title: homeTitle,
+  description: homeDescription,
+  path: "/",
+  absoluteTitle: true,
+  keywords: keywords(
+    discoveryKeywords.brand,
+    discoveryKeywords.stays,
+    discoveryKeywords.coast,
+    discoveryKeywords.rooms
+  ),
+});
 
 export default async function Home() {
   const reviews = await getGoogleReviews();
 
   return (
     <main className="w-full min-w-0 overflow-x-hidden bg-white">
+      <FaqJsonLd />
       <Header />
       <HomeHero />
       <HomeWelcome />

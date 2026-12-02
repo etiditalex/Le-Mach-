@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
+import { discoveryKeywords, discoveryMetadata, keywords } from "@/lib/discovery";
 
-export const metadata: Metadata = {
-  title: "Testimonials/Reviews",
+export const metadata = discoveryMetadata({
+  title: "Lemach Hotel Reviews",
   description:
-    "Guest reviews of Lemach Hotel in Kilifi, fetched from the hotel's Google Business Profile.",
-  openGraph: {
-    title: "Testimonials/Reviews | Lemach Hotel",
-    description: "Read Google reviews from guests who stayed at Lemach Hotel in Kilifi.",
-    url: "https://lemach.co.ke/reviews",
-  },
-};
+    "Google reviews of Lemach Hotel, a stay in Kilifi County on the Kenya coast, just off the B69 Highway.",
+  path: "/reviews",
+  keywords: keywords(discoveryKeywords.brand, discoveryKeywords.stays, ["Lemach Hotel reviews", "Kilifi hotel reviews"]),
+});
 
 export default function ReviewsLayout({ children }: { children: React.ReactNode }) {
   return children;

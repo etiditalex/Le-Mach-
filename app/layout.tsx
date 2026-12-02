@@ -3,6 +3,7 @@ import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import SiteChrome from "@/components/SiteChrome";
 import DrinksQrBanner from "@/components/DrinksQrBanner";
+import { coreDiscoveryKeywords } from "@/lib/discovery";
 import { getSiteUrl, SITE_LOGO_ICON_URL, SITE_OG_IMAGE_URL } from "@/lib/site";
 import HotelJsonLd from "@/components/HotelJsonLd";
 
@@ -15,26 +16,16 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Lemach Hotel & Accommodations - Kilifi County, Kenya",
+    default: "Hotels & Stays in Kilifi | Lemach Hotel, Kenya Coast",
     template: "%s | Lemach Hotel",
   },
   description:
-    "Lemach Hotel in Kilifi, Kenya. Stay just off the B69 Highway in Kilifi County for rooms, dining, meetings, gardens, and a pool.",
-  keywords: [
-    "Lemach Hotel",
-    "Lemach Hotel Kilifi",
-    "hotel in Kilifi",
-    "Kilifi hotel",
-    "accommodation in Kilifi",
-    "Kilifi County hotel",
-    "Le Mach Hotel",
-    "hotel off B69 Kilifi",
-    "where to stay in Kilifi",
-  ],
+    "Hotels and stays in Kilifi County, on the Kenya coast. Lemach Hotel has rooms, a pool, a restaurant and bar, and meetings, just off the B69 Highway.",
+  keywords: coreDiscoveryKeywords,
   category: "hotel",
   other: {
     "geo.region": "KE-14",
-    "geo.placename": "Kilifi",
+    "geo.placename": "Kilifi, Kilifi County, Kenya",
   },
   authors: [{ name: "Lemach Hotel & Accommodations" }],
   creator: "Lemach Hotel & Accommodations",
@@ -43,9 +34,9 @@ export const metadata: Metadata = {
     locale: "en_KE",
     url: siteUrl,
     siteName: "Lemach Hotel Kilifi",
-    title: "Lemach Hotel Kilifi | Hotel in Kilifi County, Kenya",
+    title: "Hotels & Stays in Kilifi | Lemach Hotel, Kenya Coast",
     description:
-      "Lemach Hotel in Kilifi, Kenya. Stay just off the B69 Highway in Kilifi County for rooms, dining, meetings, gardens, and a pool.",
+      "Hotels and stays in Kilifi County, on the Kenya coast. Rooms, a pool, dining, and meetings at Lemach Hotel, just off the B69 Highway.",
     images: [
       {
         url: SITE_OG_IMAGE_URL,
@@ -57,9 +48,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lemach Hotel Kilifi | Hotel in Kilifi County, Kenya",
+    title: "Hotels & Stays in Kilifi | Lemach Hotel, Kenya Coast",
     description:
-      "Lemach Hotel in Kilifi, Kenya. Stay just off the B69 Highway in Kilifi County for rooms, dining, meetings, gardens, and a pool.",
+      "Hotels and stays in Kilifi County, on the Kenya coast. Rooms, a pool, dining, and meetings at Lemach Hotel, just off the B69 Highway.",
     images: [SITE_OG_IMAGE_URL],
   },
   icons: {
