@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { getGoogleReviews } from "@/lib/google-reviews";
 import HomeHero from "@/components/home/HomeHero";
 import HomeWelcome from "@/components/home/HomeWelcome";
 import HomeOffers from "@/components/home/HomeOffers";
@@ -37,7 +38,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const reviews = await getGoogleReviews();
+
   return (
     <main className="w-full min-w-0 overflow-x-hidden bg-white">
       <Header />
@@ -46,7 +49,7 @@ export default function Home() {
       <HomeOffers />
       <HomeRooms />
       <HomeServices />
-      <HomeTestimonials />
+      <HomeTestimonials data={reviews} />
       <HomeHighlights />
       <HomeStories />
       <HomeFaq />
