@@ -7,6 +7,7 @@ import { useCart, type MenuItem } from "@/context/CartContext";
 import { fallbackBarBrands } from "@/data/barCatalog";
 import { menuItems as defaultMenuItems } from "@/data/menuItems";
 import type { BarBrandRecord } from "@/lib/hotel-types";
+import { applyMenuPrices } from "./priceList";
 
 const HERO_IMAGE =
   "https://res.cloudinary.com/dyfnobo9r/image/upload/f_auto,q_auto,w_2000/v1790422520/lemach_food_landscape_1-150kb_k9vmzh.jpg";
@@ -177,8 +178,9 @@ export default function MenuPage() {
     };
   }, []);
 
-  const foodSections = useMemo(() => groupSections(food, FOOD_SECTIONS), [food]);
-  const barSections = useMemo(() => groupSections(drinks, BAR_SECTIONS), [drinks]);
+  const menu = useMemo(() => applyMenuPrices(food, drinks, HERO_IMAGE), [food, drinks]);
+  const foodSections = groupSections(menu.food, FOOD_SECTIONS);
+  const barSections = groupSections(menu.drinks, BAR_SECTIONS);
 
   return (
     <main className="bg-logo text-primary-dark">
