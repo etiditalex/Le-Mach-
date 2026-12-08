@@ -1,3 +1,4 @@
+import { loadBookingAlerts } from "@/lib/repositories/booking-alerts";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
 import { getServiceSupabase } from "@/lib/supabase/service";
@@ -10,15 +11,15 @@ type Snapshot = {
   serverTime: string;
 };
 
-async function fetchSnapshot(): Promise<Snapshot> {
+async function fetchSnapshot(detailed: boolean): Promise<Snapshot> {
   const sb = getServiceSupabase();
   const [unreadRes, listRes] = await Promise.all([
     sb.from("admin_notifications").select("id", { count: "exact", head: true }).eq("read", false),
     sb
       .from("admin_notifications")
-      .select("id, kind, title, body, read, created_at")
+      .select("id, kind, title, body, read, created_at, entity_id")
       .order("created_at", { ascending: false })
-      .limit(50),
+      .limit(detailed ? 200 : 50),
   ]);
 
   if (unreadRes.error) throw new Error(unreadRes.error.message);
@@ -26,7 +27,7 @@ async function fetchSnapshot(): Promise<Snapshot> {
 
   return {
     unread: unreadRes.count ?? 0,
-    notifications: listRes.data ?? [],
+    notifications: detailed ? await loadBookingAlerts(listRes.data ?? []) : listRes.data ?? [],
     serverTime: new Date().toISOString(),
   };
 }
@@ -36,6 +37,7 @@ export async function GET(req: Request) {
   if (auth instanceof NextResponse) return auth;
 
   const encoder = new TextEncoder();
+  const detailed = new URL(req.url).searchParams.get("details") === "booking";
   let lastJson = "";
   let closed = false;
 
@@ -57,7 +59,7 @@ export async function GET(req: Request) {
       };
 
       try {
-        const snap = await fetchSnapshot();
+        const snap = await fetchSnapshot(detailed);
         lastJson = JSON.stringify(snap);
         send("snapshot", snap);
       } catch (e) {
@@ -69,7 +71,7 @@ export async function GET(req: Request) {
         void (async () => {
           if (closed) return;
           try {
-            const snap = await fetchSnapshot();
+            const snap = await fetchSnapshot(detailed);
             if (closed) return;
             const json = JSON.stringify(snap);
             if (json !== lastJson) {

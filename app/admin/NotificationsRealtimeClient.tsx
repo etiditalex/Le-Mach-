@@ -10,6 +10,7 @@ type NotificationRow = {
   body: string;
   read: boolean;
   created_at: string;
+  bookingDetails?: [string, string][];
 };
 
 type Snapshot = {
@@ -25,7 +26,7 @@ export default function NotificationsRealtimeClient(props: { initial: Notificati
   const [serverTime, setServerTime] = useState<string | null>(null);
 
   useEffect(() => {
-    const es = new EventSource("/api/admin/notifications/stream");
+    const es = new EventSource("/api/admin/notifications/stream?details=booking");
 
     const onSnapshot = (ev: MessageEvent<string>) => {
       try {
@@ -99,6 +100,16 @@ export default function NotificationsRealtimeClient(props: { initial: Notificati
                 <span className={`whitespace-nowrap text-gray-500 ${adminLabel}`}>{new Date(n.created_at).toLocaleString()}</span>
               </div>
               <p className={`mt-1 text-gray-600 ${adminDescription}`}>{n.body}</p>
+              {n.bookingDetails && (
+                <dl className="mt-4 grid gap-x-5 gap-y-3 border-t border-gray-200 pt-3 sm:grid-cols-2">
+                  {n.bookingDetails.map(([label, value]) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-xs text-gray-500">{label}</dt>
+                      <dd className="whitespace-pre-wrap break-words text-sm text-gray-900">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <p className={`mt-2 text-gray-400 ${adminLabel}`}>
                 {n.kind}
                 {!n.read && " · unread"}
