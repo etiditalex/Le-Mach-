@@ -3,7 +3,6 @@ import { BedDouble, ChevronRight, UtensilsCrossed, Wallet } from "lucide-react";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { adminGreetingName, formatCount, formatKsh, percentChange } from "@/lib/admin-display";
 import { blankAdminOverview, fetchAdminOverview } from "@/lib/repositories/admin-overview";
-import { HOTEL_WHATSAPP_DISPLAY, isHotelWhatsAppConfigured } from "@/lib/whatsapp";
 import {
   adminCardClass,
   adminCardTitle,
@@ -63,14 +62,6 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-5">
-      {!isHotelWhatsAppConfigured() && (
-        <div className={`rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 ${adminDescription}`}>
-          WhatsApp delivery to {HOTEL_WHATSAPP_DISPLAY} is not switched on yet. Add{" "}
-          <code className="rounded bg-amber-100 px-1">CALLMEBOT_APIKEY</code> (or the WhatsApp Cloud API keys) in the
-          server environment, then restart the app. Orders still appear here.
-        </div>
-      )}
-
       {err && (
         <div className={`rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 ${adminDescription}`}>
           <strong>Data error:</strong> {err}. Confirm{" "}
