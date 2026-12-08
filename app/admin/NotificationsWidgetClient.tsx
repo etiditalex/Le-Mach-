@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useAdminNotifications } from "@/hooks/useAdminNotifications";
 import { Bell } from "lucide-react";
 import { adminDescription, adminLabel, adminName } from "@/components/admin/admin-styles";
 import { formatCount, relativeTime } from "@/lib/admin-display";
@@ -13,12 +14,6 @@ type NotificationRow = {
   body: string;
   read: boolean;
   created_at: string;
-};
-
-type Snapshot = {
-  unread: number;
-  notifications: NotificationRow[];
-  serverTime: string;
 };
 
 const AVATAR_TONES = [
@@ -39,46 +34,10 @@ export function NotificationsListClient(props: {
   limit?: number;
   variant?: "cards" | "activity";
 }) {
-  const [rows, setRows] = useState<NotificationRow[]>(props.initialNotifications);
-  const [streamErr, setStreamErr] = useState<string | null>(null);
+  const live = useAdminNotifications();
+  const rows = live.notifications ?? props.initialNotifications;
+  const streamErr = live.error;
   const variant = props.variant ?? "cards";
-
-  useEffect(() => {
-    const es = new EventSource("/api/admin/notifications/stream");
-
-    const onSnapshot = (ev: MessageEvent<string>) => {
-      try {
-        const snap = JSON.parse(ev.data) as Snapshot;
-        const next = Array.isArray(snap.notifications) ? snap.notifications : [];
-        setRows(next);
-        setStreamErr(null);
-      } catch {
-        // ignore
-      }
-    };
-
-    es.addEventListener("snapshot", onSnapshot as EventListener);
-    es.addEventListener(
-      "error",
-      ((ev: MessageEvent<string>) => {
-        try {
-          const data = JSON.parse(ev.data) as { error?: string };
-          if (data?.error) setStreamErr(data.error);
-        } catch {
-          // ignore
-        }
-      }) as EventListener
-    );
-    es.onerror = () => setStreamErr((p) => p || "Realtime connection lost. Retrying…");
-
-    return () => {
-      try {
-        es.close();
-      } catch {
-        // ignore
-      }
-    };
-  }, []);
 
   const limited = useMemo(() => {
     const limit = props.limit ?? rows.length;
@@ -160,27 +119,7 @@ export function NotificationsListClient(props: {
 }
 
 export default function NotificationsWidgetClient(props: { initialUnread: number }) {
-  const [unread, setUnread] = useState<number>(props.initialUnread);
-
-  useEffect(() => {
-    const es = new EventSource("/api/admin/notifications/stream");
-    const onSnapshot = (ev: MessageEvent<string>) => {
-      try {
-        const snap = JSON.parse(ev.data) as Snapshot;
-        setUnread(typeof snap.unread === "number" ? snap.unread : 0);
-      } catch {
-        // ignore
-      }
-    };
-    es.addEventListener("snapshot", onSnapshot as EventListener);
-    return () => {
-      try {
-        es.close();
-      } catch {
-        // ignore
-      }
-    };
-  }, []);
+  const unread = useAdminNotifications().unread ?? props.initialUnread;
 
   return (
     <MetricCard

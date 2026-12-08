@@ -44,13 +44,15 @@ type PaidRow = {
 
 const NAIROBI = "Africa/Nairobi";
 
-function nairobiKey(date: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
+const dayFormatter = new Intl.DateTimeFormat("en-CA", {
     timeZone: NAIROBI,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(date);
+  });
+
+function nairobiKey(date: Date): string {
+  return dayFormatter.format(date);
 }
 
 function weekdayLabel(key: string): string {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAdminNotifications } from "@/hooks/useAdminNotifications";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -46,27 +47,7 @@ function isActive(pathname: string, href: string, exact = false) {
 }
 
 function NotificationsBell() {
-  const [unread, setUnread] = useState<number | null>(null);
-
-  useEffect(() => {
-    const es = new EventSource("/api/admin/notifications/stream");
-    const onSnapshot = (ev: MessageEvent<string>) => {
-      try {
-        const snap = JSON.parse(ev.data) as { unread?: number };
-        setUnread(typeof snap.unread === "number" ? snap.unread : 0);
-      } catch {
-        // ignore malformed events
-      }
-    };
-    es.addEventListener("snapshot", onSnapshot as EventListener);
-    return () => {
-      try {
-        es.close();
-      } catch {
-        // ignore
-      }
-    };
-  }, []);
+  const { unread } = useAdminNotifications();
 
   const label = unread && unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
 
