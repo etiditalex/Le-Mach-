@@ -24,25 +24,30 @@ export default async function AdminNotificationsPage({ searchParams }: { searchP
         <p className="text-sm text-gray-600">{bookings.count ?? 0} bookings · {unread.count ?? 0} unread notifications</p>
       </header>
       {(bookings.error || alerts.error || unread.error) && <p role="alert">Some records could not be loaded. Retrying automatically.</p>}
-      <ul className="divide-y rounded-lg border bg-white">
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        <div aria-hidden="true" className="hidden grid-cols-[2fr_2fr_1fr_1fr] gap-4 bg-[#fff3c9] px-4 py-3 text-sm font-semibold sm:grid">
+          <span>Guest and room</span><span>Stay dates</span><span>Payment status</span><span className="text-right">Total</span>
+        </div>
+      <ul className="divide-y divide-slate-100">
         {bookings.data?.map(b => (
           <li key={b.id}>
             <Link prefetch={false} href={`/admin/notifications/bookings/${encodeURIComponent(b.id)}?page=${page}`}
-              className="grid gap-1 px-4 py-3 text-sm hover:bg-amber-50 focus-visible:outline sm:grid-cols-[2fr_2fr_1fr_auto] sm:items-center sm:gap-4">
+              className="grid gap-1 px-4 py-3 text-sm hover:bg-amber-50 focus-visible:outline sm:grid-cols-[2fr_2fr_1fr_1fr] sm:items-center sm:gap-4">
               <span><strong className="block">{b.first_name} {b.last_name}</strong>{b.room_name}</span>
               <span>{b.check_in} → {b.check_out}</span>
               <span className="capitalize">{b.status.replace(/_/g, " ")}</span>
-              <span>KSh {Number(b.total_kes).toLocaleString("en-KE")} ›</span>
+              <span className="tabular-nums sm:text-right">KSh {Number(b.total_kes).toLocaleString("en-KE")} ›</span>
             </Link>
           </li>
         ))}
       </ul>
+      </div>
       {!bookings.error && !bookings.data?.length && <p>No bookings on this page.</p>}
       <nav aria-label="Booking pages" className="flex gap-5 text-sm">
         {page > 1 && <Link href={`?page=${page - 1}`}>Previous</Link>}
         {page * pageSize < (bookings.count ?? 0) && <Link href={`?page=${page + 1}`}>Next</Link>}
       </nav>
-      {!!alerts.data?.length && <section><h2 className="mb-2 text-lg font-semibold">Food order notifications</h2>
+      {!!alerts.data?.length && <section><h2 className="mb-2 text-[20px] font-semibold">Food order notifications</h2>
         <ul className="divide-y rounded-lg border bg-white">{alerts.data.map(a => (
           <li key={a.id} className="p-3 text-sm"><strong>{a.title}</strong> · {new Date(a.created_at).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })}{!a.read && " · Unread"}<p>{a.body}</p></li>
         ))}</ul>

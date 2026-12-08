@@ -8,7 +8,6 @@ import {
   adminCardClass,
   adminCardTitle,
   adminDescription,
-  adminGreeting,
   adminLabel,
   adminMainTotal,
   adminMicro,
@@ -80,17 +79,12 @@ export default async function AdminDashboardPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12">
-        <div className="min-w-0 space-y-5 xl:col-span-5">
-          <div>
-            <p className={`text-gray-900 ${adminGreeting}`}>Hi, {adminGreetingName(user)}!</p>
-            <p className={`mt-1 max-w-md text-gray-500 ${adminDescription}`}>
-              Overview of guest orders, bookings, and alerts. New orders and bookings are also sent to WhatsApp{" "}
-              {HOTEL_WHATSAPP_DISPLAY}.
-            </p>
-          </div>
+      <header>
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Reporting overview</h2>
+        <p className="mt-1 text-sm text-slate-600">Welcome, {adminGreetingName(user)}. Here is the latest from Le Mach Hotel.</p>
+      </header>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
               href="/admin/orders"
               label="Food orders"
@@ -114,7 +108,7 @@ export default async function AdminDashboardPage() {
               spark={
                 <Sparkline
                   values={overview.days.map((day) => day.bookings)}
-                  color="#E6B400"
+                  color="#B68A00"
                   label="Bookings created each day for the last 7 days"
                 />
               }
@@ -136,28 +130,7 @@ export default async function AdminDashboardPage() {
             />
           </div>
 
-          <section className={`${adminCardClass} p-5`}>
-            <div className="flex items-center justify-between gap-3">
-              <h2 className={`text-gray-900 ${adminCardTitle}`}>Recent activity</h2>
-              <Link
-                href="/admin/notifications"
-                className={`inline-flex items-center gap-0.5 text-gray-500 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${adminMicro}`}
-              >
-                View all
-                <ChevronRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </div>
-            <div className="mt-2">
-              <NotificationsListClient
-                initialNotifications={overview.recentNotifications}
-                limit={5}
-                variant="activity"
-              />
-            </div>
-          </section>
-        </div>
-
-        <div className="min-w-0 space-y-5 xl:col-span-7">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <RevenueChart points={overview.days} totalKes={overview.weekPaidKes} change={change} />
 
           <section className={`${adminCardClass} p-5 sm:p-6`}>
@@ -208,7 +181,6 @@ export default async function AdminDashboardPage() {
               Open the summary report for category and room totals
             </Link>
           </section>
-        </div>
       </div>
 
       <section className={`${adminCardClass} overflow-hidden`}>
@@ -225,7 +197,7 @@ export default async function AdminDashboardPage() {
         <div className="overflow-x-auto">
           <table className={`min-w-[720px] w-full ${adminTable}`}>
             <thead>
-              <tr className={`border-y border-gray-100 text-left text-gray-500 ${adminTableHead}`}>
+              <tr className={`border-y border-slate-200 bg-[#fff3c9] text-left text-slate-700 ${adminTableHead}`}>
                 <th className="px-5 py-3 font-medium">Guest</th>
                 <th className="px-3 py-3 font-medium">Type</th>
                 <th className="px-3 py-3 font-medium">Detail</th>
@@ -261,6 +233,25 @@ export default async function AdminDashboardPage() {
           </table>
         </div>
       </section>
+          <section className={`${adminCardClass} p-5`}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={`text-gray-900 ${adminCardTitle}`}>Recent activity</h2>
+              <Link
+                href="/admin/notifications"
+                className={`inline-flex items-center gap-0.5 text-gray-500 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${adminMicro}`}
+              >
+                View all
+                <ChevronRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <div className="mt-2">
+              <NotificationsListClient
+                initialNotifications={overview.recentNotifications}
+                limit={5}
+                variant="activity"
+              />
+            </div>
+          </section>
     </div>
   );
 }

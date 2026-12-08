@@ -174,8 +174,8 @@ function Sidebar({
   id?: string;
 }) {
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white">
-      <div className="flex items-center gap-2 px-5 pb-2 pt-5">
+    <div className="flex h-full min-h-0 flex-col bg-[#561321]">
+      <div className="flex items-center gap-2 border-b border-white/10 bg-white px-5 py-4">
         <Link href="/admin" className="min-w-0 flex-1" onClick={onNavigate}>
           <Image
             src={SITE_LOGO_URL}
@@ -208,7 +208,7 @@ function Sidebar({
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${adminNav} ${
-                active ? "bg-primary text-white" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                active ? "bg-primary-dark text-white shadow-[inset_3px_0_0_#ffcd00]" : "text-red-50 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
@@ -219,14 +219,14 @@ function Sidebar({
         <Link
           href="/"
           onClick={onNavigate}
-          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-gray-500 hover:bg-gray-50 hover:text-gray-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${adminNav}`}
+          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-red-50 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${adminNav}`}
         >
           <Home className="h-[18px] w-[18px] shrink-0" aria-hidden />
           Public site
           <ExternalLink className="ml-auto h-3.5 w-3.5 opacity-60" aria-hidden />
         </Link>
       </nav>
-      <AccountMenu name={name} email={email} />
+      <div className="bg-white"><AccountMenu name={name} email={email} /></div>
     </div>
   );
 }
@@ -264,8 +264,8 @@ export default function AdminShell({
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden bg-[#F4F5F8] text-gray-900 md:grid md:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]"
-      style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
+      className="min-h-screen overflow-x-hidden bg-[#f8f6f3] text-gray-900 md:grid md:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]"
+      style={{ fontFamily: "Segoe UI, Arial, sans-serif" }}
     >
       <aside className="sticky top-0 hidden h-screen border-r border-gray-200/80 bg-white md:block">
         <Sidebar pathname={pathname} name={name} email={email} />
@@ -305,7 +305,12 @@ export default function AdminShell({
             <NotificationsBell />
           </div>
         </header>
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:py-6">{children}</main>
+        <main
+          className="min-w-0 flex-1 bg-[#f8f6f3] px-4 py-5 sm:px-6 lg:px-7 lg:py-6"
+          style={{ backgroundImage: "linear-gradient(174deg, #ffedbc 0 146px, transparent 147px)" }}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

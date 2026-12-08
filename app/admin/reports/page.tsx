@@ -43,7 +43,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
       <form
         method="get"
         action="/admin/reports"
-        className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm flex flex-wrap items-end gap-3"
+        className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm flex flex-wrap items-end gap-3"
       >
         <div>
           <label htmlFor="from" className={`mb-1 block text-gray-600 ${adminLabel}`}>
@@ -71,7 +71,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
         </div>
         <button
           type="submit"
-          className="h-[42px] rounded-lg bg-primary px-4 py-2 text-white"
+          className="h-[42px] rounded-lg bg-primary-dark px-4 py-2 text-white hover:bg-primary"
         >
           Apply range
         </button>
@@ -93,7 +93,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
             <span className={`text-gray-700 ${adminName}`}>Period:</span> {report.period.description}
           </p>
 
-          <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className={`mb-4 text-gray-900 ${adminCardTitle}`}>Combined paid total</h2>
             <p className={`tabular-nums text-primary ${adminMainTotal}`}>{ksh(report.combinedPaidKes)}</p>
             <p className={`mt-2 text-gray-500 ${adminDescription}`}>
@@ -101,7 +101,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
             </p>
           </div>
 
-          <section className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+          <section className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100">
               <h2 className={`text-gray-900 ${adminCardTitle}`}>Room service — food &amp; drinks</h2>
               <p className={`mt-1 text-gray-500 ${adminDescription}`}>
@@ -155,7 +155,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
                 <h3 className={`mb-2 text-gray-800 ${adminCardTitle}`}>By guest room number (room service)</h3>
                 <div className="overflow-x-auto rounded-lg border border-gray-200">
                   <table className={`min-w-full ${adminTable}`}>
-                    <thead className={`bg-gray-50 text-left text-gray-600 ${adminTableHead}`}>
+                    <thead className={`bg-[#fff3c9] text-left text-slate-700 ${adminTableHead}`}>
                       <tr>
                         <th className="px-3 py-2 font-medium">Room</th>
                         <th className="px-3 py-2 font-medium text-right">Food</th>
@@ -195,7 +195,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
             </div>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+          <section className="rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100">
               <h2 className={`text-gray-900 ${adminCardTitle}`}>Room bookings</h2>
               <p className={`mt-1 text-gray-500 ${adminDescription}`}>
@@ -205,7 +205,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
             <div className="p-5">
               <div className="overflow-x-auto rounded-lg border border-gray-200">
                 <table className={`min-w-full ${adminTable}`}>
-                  <thead className={`bg-gray-50 text-left text-gray-600 ${adminTableHead}`}>
+                  <thead className={`bg-[#fff3c9] text-left text-slate-700 ${adminTableHead}`}>
                     <tr>
                       <th className="px-3 py-2 font-medium">Room</th>
                       <th className="px-3 py-2 font-medium text-right">Bookings</th>
