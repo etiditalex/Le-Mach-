@@ -7,14 +7,16 @@ type RoomRow = {
   price_per_night: number;
   image: string;
   description: string;
+  updated_at?: string;
 };
 
 export async function fetchAllRooms(): Promise<RoomRecord[]> {
   const sb = getServiceSupabase();
   const { data, error } = await sb.from("rooms").select("*").order("id");
   if (error) throw error;
-  return (data ?? []).map((raw) => {
-    const r = raw as RoomRow;
+  const rows = (data ?? []) as RoomRow[];
+  rows.sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? ""));
+  return rows.map((r) => {
     return {
       id: r.id,
       name: r.name,

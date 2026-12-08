@@ -1,179 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Bed,
-  Bell,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Coffee,
-  Droplet,
-  Tv,
-  Users,
-  Utensils,
-  Wifi,
-  Wind,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import type { RoomRecord } from "@/lib/hotel-types";
-
-const cld = (src: string) =>
-  src.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_1400/");
-
-type Amenity = { icon: LucideIcon; label: string };
-
-type CatalogRoom = {
-  id: string;
-  name: string;
-  price: number;
-  view: string;
-  size: string;
-  description: string;
-  beds: string[];
-  amenities: Amenity[];
-  images: { src: string; alt: string }[];
-};
-
-const sharedAmenities: Amenity[] = [
-  { icon: Wifi, label: "Free WiFi" },
-  { icon: Wind, label: "Air Conditioning" },
-  { icon: Tv, label: "Smart TV" },
-  { icon: Coffee, label: "Tea & Coffee" },
-  { icon: Droplet, label: "Private Bathroom" },
-  { icon: Bell, label: "Room Service" },
-];
-
-const catalog: CatalogRoom[] = [
-  {
-    id: "standard",
-    name: "Standard Room",
-    price: 4500,
-    view: "Garden View",
-    size: "25 M²",
-    description:
-      "Our Standard Rooms are thoughtfully designed for a comfortable stay in Kilifi County. Each room has a king-size bed, a private bathroom with hot water, and the essentials for unwinding after a day along the coast.",
-    beds: ["King Size"],
-    amenities: [{ icon: Users, label: "2 Guests" }, ...sharedAmenities],
-    images: [
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS12of5621_d09e4v.jpg"),
-        alt: "Standard room at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS16of562_ouub2u.jpg"),
-        alt: "Standard room seating at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS7of562_cohiqd.jpg"),
-        alt: "Standard room with a canopy bed at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS8of562_zcckde.jpg"),
-        alt: "Standard room interior at Lemach Hotel",
-      },
-    ],
-  },
-  {
-    id: "deluxe",
-    name: "Deluxe Room",
-    price: 8000,
-    view: "Garden View",
-    size: "45 M²",
-    description:
-      "Enjoy more space in our two-bedroom Deluxe Room, ideal for families and small groups. It is offered without bed and breakfast, with a garden view and room to settle in just off the B69 Highway.",
-    beds: ["2 Bedrooms"],
-    amenities: [{ icon: Users, label: "4 Guests" }, ...sharedAmenities],
-    images: [
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS333of562_kjjury.jpg"),
-        alt: "Deluxe room at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS337of562_ehegod.jpg"),
-        alt: "Deluxe room bedroom at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773405758/LEMACHGARDENS272of562_oerxub.jpg"),
-        alt: "Deluxe room with seating at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS330of562_j5zdhm.jpg"),
-        alt: "Deluxe room interior at Lemach Hotel",
-      },
-    ],
-  },
-  {
-    id: "family",
-    name: "Family Suite",
-    price: 10000,
-    view: "Garden & Pool View",
-    size: "60 M²",
-    description:
-      "Our Family Suite has two bedrooms and a living area, with bed and breakfast included. There is space for the whole family to relax, with garden and pool views in Kilifi County.",
-    beds: ["2 Bedrooms"],
-    amenities: [
-      { icon: Users, label: "4 Guests" },
-      { icon: Utensils, label: "Breakfast" },
-      { icon: Tv, label: "Living Room" },
-      ...sharedAmenities.filter((item) => item.label !== "Smart TV"),
-    ],
-    images: [
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS301of562_w5lzhz.jpg"),
-        alt: "Family suite at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS302of562_n3f4y7.jpg"),
-        alt: "Family suite bedroom at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS319of562_fnigu4.jpg"),
-        alt: "Family suite interior at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS300of562_uhl0eq.jpg"),
-        alt: "Family suite living space at Lemach Hotel",
-      },
-    ],
-  },
-];
-
-function mergeRooms(liveRooms: RoomRecord[]): CatalogRoom[] {
-  const byId = new Map(liveRooms.map((room) => [room.id, room]));
-  const merged = catalog.map((room) => {
-    const live = byId.get(room.id);
-    if (!live) return room;
-    const images = room.images.some((image) => image.src === live.image)
-      ? room.images
-      : [{ src: live.image, alt: live.name }, ...room.images];
-    return {
-      ...room,
-      name: live.name || room.name,
-      price: live.pricePerNight || room.price,
-      images,
-    };
-  });
-
-  for (const live of liveRooms) {
-    if (catalog.some((room) => room.id === live.id)) continue;
-    merged.push({
-      id: live.id,
-      name: live.name,
-      price: live.pricePerNight,
-      view: "Garden View",
-      size: "",
-      description: live.description ?? "",
-      beds: ["Comfortable bedding"],
-      amenities: sharedAmenities,
-      images: [{ src: live.image, alt: live.name }],
-    });
-  }
-
-  return merged;
-}
+import { Bed, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { usePublicRooms, type CatalogRoom } from "@/hooks/usePublicRooms";
 
 function RoomFeature({ room }: { room: CatalogRoom }) {
   const [index, setIndex] = useState(0);
@@ -273,13 +104,15 @@ function RoomFeature({ room }: { room: CatalogRoom }) {
   );
 }
 
-export default function AccommodationRoomList({ rooms }: { rooms: RoomRecord[] }) {
-  const list = useMemo(() => mergeRooms(rooms), [rooms]);
+export default function AccommodationRoomList() {
+  const list = usePublicRooms();
 
   return (
     <section className="bg-logo px-4 py-12 sm:px-8 sm:py-20 lg:px-12 lg:py-28">
       <div className="mx-auto flex max-w-6xl flex-col gap-14 sm:gap-20 lg:gap-28">
-        {list.map((room) => (
+        {!list && <p>Loading rooms…</p>}
+        {list?.length === 0 && <p>No rooms are currently listed.</p>}
+        {list?.map((room) => (
           <RoomFeature key={room.id} room={room} />
         ))}
       </div>

@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Calendar, Users, Bed, CheckCircle, ArrowRight } from "lucide-react";
-import PaymentPanel from "@/components/PaymentPanel";
 import type { RoomRecord } from "@/lib/hotel-types";
 
 function BookingForm() {
@@ -32,8 +31,7 @@ function BookingForm() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [step, setStep] = useState<"form" | "pay">("form");
-  const [bookingId, setBookingId] = useState<string | null>(null);
+  const [paymentTiming, setPaymentTiming] = useState<"later" | "now">("later");
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [nights, setNights] = useState(0);
   const [totalPrice, setTotalPrice] = useState(0);
@@ -135,15 +133,15 @@ function BookingForm() {
           specialRequests: formData.specialRequests,
         }),
       });
-      const data = (await res.json()) as { bookingId?: string; error?: string };
-      if (!res.ok || !data.bookingId) {
+      const data = (await res.json()) as { bookingId?: string; receiptKey?: string; error?: string };
+      if (!res.ok || !data.bookingId || !data.receiptKey) {
         throw new Error(data.error || "Could not create booking");
       }
-      setBookingId(data.bookingId);
-      setStep("pay");
+      const query = new URLSearchParams({ key: data.receiptKey });
+      if (paymentTiming === "now") query.set("pay", "1");
+      window.location.replace(`/booking/${encodeURIComponent(data.bookingId)}?${query}`);
     } catch (err) {
       setBookingError(err instanceof Error ? err.message : "Booking failed");
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -182,41 +180,8 @@ function BookingForm() {
                 className="rounded-lg bg-white p-5 shadow-md sm:p-8"
               >
                 <h2 className="text-2xl font-sans font-bold text-gray-800 mb-6">
-                  {step === "form" ? "Booking information" : "Payment"}
+                  Booking information
                 </h2>
-
-                {step === "pay" && bookingId ? (
-                  <div className="space-y-4">
-                    <p className="text-gray-600">
-                      Total due: <strong>KSh {totalPrice.toLocaleString()}</strong>. Pay with M-Pesa (Daraja STK Push).
-                    </p>
-                    <PaymentPanel
-                      target="booking"
-                      entityId={bookingId}
-                      onPaid={async () => {
-                        const r = await fetch(`/api/bookings/${bookingId}`, { cache: "no-store" });
-                        const d = (await r.json()) as { receiptKey?: string };
-                        if (d.receiptKey) {
-                          window.location.href = `/receipt/booking/${bookingId}?key=${encodeURIComponent(d.receiptKey)}`;
-                        } else {
-                          window.location.href = "/";
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStep("form");
-                        setBookingId(null);
-                      }}
-                      className="text-sm text-gray-600 hover:text-primary"
-                    >
-                      ← Edit booking details
-                    </button>
-                  </div>
-                ) : null}
-
-                {step === "form" ? (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {roomsLoading ? (
                     <p className="text-gray-600 text-sm">Loading room options…</p>
@@ -384,6 +349,17 @@ function BookingForm() {
                     />
                   </div>
 
+                  <fieldset disabled={isSubmitting} className="space-y-3">
+                    <legend className="mb-2 font-semibold text-gray-800">When would you like to pay?</legend>
+                    <label className="flex items-center gap-3 rounded-lg border p-3">
+                      <input type="radio" name="paymentTiming" checked={paymentTiming === "later"} onChange={() => setPaymentTiming("later")} />
+                      Book now and pay later
+                    </label>
+                    <label className="flex items-center gap-3 rounded-lg border p-3">
+                      <input type="radio" name="paymentTiming" checked={paymentTiming === "now"} onChange={() => setPaymentTiming("now")} />
+                      Pay now with M-Pesa
+                    </label>
+                  </fieldset>
                   <button
                     type="submit"
                     disabled={
@@ -402,14 +378,13 @@ function BookingForm() {
                       </>
                     ) : (
                       <>
-                        Continue to payment
+                        {paymentTiming === "later" ? "Submit booking" : "Continue to M-Pesa"}
                         <ArrowRight className="w-5 h-5" />
                       </>
                     )}
                   </button>
                   {bookingError && <p className="text-sm text-red-600">{bookingError}</p>}
                 </form>
-                ) : null}
               </motion.div>
             </div>
 

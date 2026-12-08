@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     };
 
     await insertBooking(booking);
-    return NextResponse.json({ bookingId: id });
+    return NextResponse.json({ bookingId: id, receiptKey: booking.receiptKey });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Failed to create booking";
     return NextResponse.json({ error: msg }, { status: 400 });

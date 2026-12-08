@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fetchAllRooms } from "@/lib/repositories/rooms";
 
+export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET() {

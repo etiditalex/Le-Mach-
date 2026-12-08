@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Wifi, Wind, Tv, Coffee, Droplet, Bell } from "lucide-react";
-import type { RoomRecord } from "@/lib/hotel-types";
 import AccommodationHero from "@/components/AccommodationHero";
 import AccommodationRoomList from "@/components/AccommodationRoomList";
 
@@ -19,18 +17,6 @@ const included = [
 ];
 
 export default function RoomsPage() {
-  const [rooms, setRooms] = useState<RoomRecord[]>([]);
-
-  useEffect(() => {
-    fetch("/api/public/rooms")
-      .then(async (r) => {
-        const data = (await r.json()) as { rooms?: RoomRecord[]; error?: string };
-        if (!r.ok) throw new Error(data.error || "Could not load rooms");
-        setRooms(data.rooms ?? []);
-      })
-      .catch(() => setRooms([]));
-  }, []);
-
   return (
     <main>
       <Header />
@@ -53,7 +39,7 @@ export default function RoomsPage() {
             </p>
           </div>
         </section>
-        <AccommodationRoomList rooms={rooms} />
+        <AccommodationRoomList />
         <section className="bg-primary-dark px-4 py-14 text-center sm:px-6 sm:py-24 lg:py-32">
           <div className="mx-auto max-w-5xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary sm:text-xs sm:tracking-[0.32em]">
