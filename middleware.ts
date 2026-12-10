@@ -19,16 +19,19 @@ export async function middleware(request: NextRequest) {
 <style>
   :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; background: #202124; color: #bdc1c6 }
   body { margin: 0 }
-  main { max-width: 44rem; margin: clamp(3rem,16vh,10rem) auto 3rem; padding: 0 2rem }
-  .status { display: inline-block; border: 2px solid #9aa0a6; border-radius: .5rem; padding: .25rem .65rem; font-weight: 600 }
-  h1 { margin: 2.5rem 0 .65rem; color: #e8eaed; font-size: clamp(1.6rem,4vw,2rem); line-height: 1.2 }
+  main { width: min(47%, 56rem); margin: clamp(4rem,19vh,12rem) auto 3rem }
+  .icon { width: 3rem; height: 3rem; color: #a9acb0 }
+  h1 { margin: clamp(2rem,7vh,4.5rem) 0 1.3rem; color: #bdc1c6; font-size: clamp(1.65rem,2vw,2.25rem); font-weight: 550; line-height: 1.25 }
+  .detail { margin-top: 1.5rem; color: #9aa0a6; font-size: .875rem }
+  @media (max-width: 700px) { main { width: auto; margin: 14vh 1.75rem 2rem } }
   p { margin: 0 }
   a { display: inline-block; margin-top: 2.5rem; border-radius: 2rem; padding: .55rem 1.4rem; background: #a8c7fa; color: #102742; text-decoration: none; font-weight: 600 }
   a:focus-visible { outline: 3px solid white; outline-offset: 4px }
 </style></head><body><main>
-  <span class="status">HTTP 503</span>
+  <svg class="icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="4" y="8" width="40" height="31" rx="4"/><path d="M4 17h40M10 12.5h3m3 0h3M21 27h6"/></svg>
   <h1>This site can’t be reached</h1>
-  <p>The website is currently offline. Try again later.</p>
+  <p>The website is temporarily unavailable. Try reloading this page in a few minutes.</p>
+  <p class="detail">HTTP ERROR 503</p>
   <a href="">Reload</a>
 </main></body></html>`,
       { status: 503, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } }
