@@ -1,3 +1,4 @@
+import WebsiteAvailability from "@/components/admin/WebsiteAvailability";
 import Link from "next/link";
 import { BedDouble, ChevronRight, UtensilsCrossed, Wallet } from "lucide-react";
 import { requireAdminUser } from "@/lib/admin-auth";
@@ -74,6 +75,7 @@ export default async function AdminDashboardPage() {
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Reporting overview</h2>
         <p className="mt-1 text-sm text-slate-600">Welcome, {adminGreetingName(user)}. Here is the latest from Le Mach Hotel.</p>
       </header>
+      <WebsiteAvailability />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
