@@ -188,6 +188,17 @@ export default function RoomsPanel() {
     });
   };
 
+  const makeCover = (key: string) => {
+    setPhotos((current) => {
+      const index = current.findIndex((photo) => photo.key === key);
+      if (index <= 0) return current;
+      const copy = [...current];
+      const [item] = copy.splice(index, 1);
+      copy.unshift(item);
+      return copy;
+    });
+  };
+
   const save = async () => {
     setSaving(true);
     setErr(null);
@@ -280,7 +291,7 @@ export default function RoomsPanel() {
     <div className="mx-auto max-w-6xl space-y-8">
       <p className="text-[16px] font-normal leading-5 tracking-normal text-gray-500">
         Add up to {MAX_ROOM_IMAGES} photos for each room, including standard, studio, and family. Saving replaces the
-        original photos on the public room lists and room page. The first photo is the cover.
+        original photos on the public room lists and room page. Use Set as cover on any photo, then save.
       </p>
 
       {err && (
@@ -339,8 +350,8 @@ export default function RoomsPanel() {
               className="w-full text-gray-600 file:mr-3 file:rounded-lg file:border file:border-gray-300 file:bg-white file:px-3 file:py-1.5 disabled:opacity-50"
             />
             <p className="mt-1 text-[15px] font-normal tracking-normal text-gray-500">
-              Add several at once. Move a photo to the front to make it the cover. Remove any you do not want on the
-              room page.
+              Add several at once. Set as cover puts that photo first on the public room page. Remove any you do not
+              want guests to see.
             </p>
           </div>
           {photos.length > 0 && (
@@ -363,7 +374,7 @@ export default function RoomsPanel() {
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex items-center justify-between gap-1">
                     <button
                       type="button"
                       aria-label="Move photo earlier"
@@ -373,6 +384,17 @@ export default function RoomsPanel() {
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
+                    {index === 0 ? (
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">Cover</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => makeCover(photo.key)}
+                        className="rounded px-1 py-0.5 text-[11px] font-semibold text-primary hover:bg-logo"
+                      >
+                        Set as cover
+                      </button>
+                    )}
                     <button
                       type="button"
                       aria-label="Move photo later"
