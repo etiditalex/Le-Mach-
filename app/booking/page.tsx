@@ -38,7 +38,7 @@ function BookingForm() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/public/rooms")
+    fetch("/api/public/rooms", { cache: "no-store" })
       .then(async (r) => {
         const data = (await r.json()) as { rooms?: RoomRecord[]; error?: string };
         if (!r.ok) throw new Error(data.error || "Could not load rooms");

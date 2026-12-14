@@ -83,21 +83,29 @@ function dishKey(name: string) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-export function applyMenuPrices(food: MenuItem[], drinks: MenuItem[], image: string) {
+export function applyMenuPrices(
+  food: MenuItem[],
+  drinks: MenuItem[],
+  image: string,
+  options?: { liveFood?: boolean; liveDrinks?: boolean }
+) {
   const rates = new Map(prices.map(([name, price]) => [dishKey(name), price]));
   const listed = new Set<string>();
-  function update(item: MenuItem) {
+  function update(item: MenuItem, keepSaved: boolean) {
     const key = dishKey(item.name);
     listed.add(key);
+    if (keepSaved) return item;
     const price = rates.get(key);
     return price === undefined ? item : { ...item, price };
   }
-  const updatedFood = food.map(update);
-  const updatedDrinks = drinks.map(update);
-  for (const [name, price, category] of prices) {
-    const key = dishKey(name);
-    if (!listed.has(key)) {
-      updatedFood.push({ id: `menu-sheet-${key}`, name, price, category, description: "", image });
+  const updatedFood = food.map((item) => update(item, Boolean(options?.liveFood)));
+  const updatedDrinks = drinks.map((item) => update(item, Boolean(options?.liveDrinks)));
+  if (!options?.liveFood) {
+    for (const [name, price, category] of prices) {
+      const key = dishKey(name);
+      if (!listed.has(key)) {
+        updatedFood.push({ id: `menu-sheet-${key}`, name, price, category, description: "", image });
+      }
     }
   }
   return { food: updatedFood, drinks: updatedDrinks };

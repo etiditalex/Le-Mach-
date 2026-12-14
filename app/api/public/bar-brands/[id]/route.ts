@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/supabase/service";
+import { publicJson } from "@/lib/public-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,22 +14,10 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json(
-      { error: error.message },
-      {
-        status: 400,
-        headers: { "Cache-Control": "no-store" },
-      }
-    );
+    return publicJson({ error: error.message }, { status: 400 });
   }
   if (!data) {
-    return NextResponse.json(
-      { error: "Brand not found" },
-      {
-        status: 404,
-        headers: { "Cache-Control": "no-store" },
-      }
-    );
+    return publicJson({ error: "Brand not found" }, { status: 404 });
   }
 
   const row = data as {
@@ -42,20 +30,15 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     sort_order: number;
   };
 
-  return NextResponse.json(
-    {
-      brand: {
-        id: row.id,
-        name: row.name,
-        description: row.description ?? "",
-        category: row.category ?? "wines",
-        price: row.price,
-        imageUrl: row.image_url,
-        sortOrder: row.sort_order,
-      },
+  return publicJson({
+    brand: {
+      id: row.id,
+      name: row.name,
+      description: row.description ?? "",
+      category: row.category ?? "wines",
+      price: row.price,
+      imageUrl: row.image_url,
+      sortOrder: row.sort_order,
     },
-    {
-      headers: { "Cache-Control": "no-store" },
-    }
-  );
+  });
 }

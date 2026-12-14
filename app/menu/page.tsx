@@ -150,24 +150,32 @@ export default function MenuPage() {
   const { addToCart } = useCart();
   const [food, setFood] = useState<MenuItem[]>(defaultMenuItems);
   const [drinks, setDrinks] = useState<MenuItem[]>(() => fallbackBarBrands.map(brandToMenuItem));
+  const [liveFood, setLiveFood] = useState(false);
+  const [liveDrinks, setLiveDrinks] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
         const [menuRes, barRes] = await Promise.all([
-          fetch("/api/public/menu"),
-          fetch("/api/public/bar-brands"),
+          fetch("/api/public/menu", { cache: "no-store" }),
+          fetch("/api/public/bar-brands", { cache: "no-store" }),
         ]);
 
         if (!cancelled && menuRes.ok) {
           const data = (await menuRes.json()) as { items?: MenuItem[] };
-          if (data.items?.length) setFood(data.items);
+          if (data.items?.length) {
+            setFood(data.items);
+            setLiveFood(true);
+          }
         }
 
         if (!cancelled && barRes.ok) {
           const data = (await barRes.json()) as { brands?: BarBrandRecord[] };
-          if (data.brands?.length) setDrinks(data.brands.map(brandToMenuItem));
+          if (data.brands?.length) {
+            setDrinks(data.brands.map(brandToMenuItem));
+            setLiveDrinks(true);
+          }
         }
       } catch {
         /* keep the bundled restaurant and bar lists */
@@ -178,7 +186,10 @@ export default function MenuPage() {
     };
   }, []);
 
-  const menu = useMemo(() => applyMenuPrices(food, drinks, HERO_IMAGE), [food, drinks]);
+  const menu = useMemo(
+    () => applyMenuPrices(food, drinks, HERO_IMAGE, { liveFood, liveDrinks }),
+    [food, drinks, liveFood, liveDrinks]
+  );
   const foodSections = groupSections(menu.food, FOOD_SECTIONS);
   const barSections = groupSections(menu.drinks, BAR_SECTIONS);
 

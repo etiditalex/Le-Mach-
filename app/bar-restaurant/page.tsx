@@ -25,7 +25,7 @@ export default function BarRestaurantPage() {
   const [activeBrandCategory, setActiveBrandCategory] = useState("all");
 
   useEffect(() => {
-    fetch("/api/public/bar-brands")
+    fetch("/api/public/bar-brands", { cache: "no-store" })
       .then(async (r) => {
         const data = (await r.json()) as { brands?: BarBrandRecord[]; error?: string };
         if (!r.ok) throw new Error(data.error || "Could not load brands");

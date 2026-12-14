@@ -3,8 +3,10 @@ import { fetchRoomById } from "@/lib/repositories/rooms";
 import { fetchRoomReviews, insertRoomReview } from "@/lib/repositories/room-reviews";
 import { missingRoomMediaSchema, ROOM_MEDIA_MIGRATION } from "@/lib/room-images";
 import { parseGuestReview, reviewAverage } from "@/lib/room-reviews";
+import { publicJson } from "@/lib/public-json";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const runtime = "nodejs";
 
 const recentPosts = new Map<string, number[]>();
@@ -29,7 +31,7 @@ function withinRateLimit(key: string) {
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   try {
     const reviews = await fetchRoomReviews(params.id);
-    return NextResponse.json({
+    return publicJson({
       reviews,
       average: reviewAverage(reviews.map((review) => review.rating)),
       count: reviews.length,
@@ -38,9 +40,9 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     console.error(error);
     const schema = missingRoomMediaSchema(error as { code?: string; message?: string });
     if (schema) {
-      return NextResponse.json({ reviews: [], average: null, count: 0 });
+      return publicJson({ reviews: [], average: null, count: 0 });
     }
-    return NextResponse.json({ error: "Reviews are unavailable right now." }, { status: 503 });
+    return publicJson({ error: "Reviews are unavailable right now." }, { status: 503 });
   }
 }
 

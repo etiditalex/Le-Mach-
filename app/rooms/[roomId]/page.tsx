@@ -98,7 +98,7 @@ export default function RoomDetailPage() {
   useEffect(() => {
     let cancelled = false;
     setApiRoom(undefined);
-    fetch("/api/public/rooms")
+    fetch("/api/public/rooms", { cache: "no-store" })
       .then(async (r) => {
         const data = (await r.json()) as { rooms?: RoomRecord[] };
         if (!r.ok) return null;
@@ -120,7 +120,7 @@ export default function RoomDetailPage() {
     if (!apiRoom && !legacy) return null;
     const fromAdmin = (apiRoom?.description ?? "").trim();
     const summary = fromAdmin || legacy?.description || "";
-    const about = fromAdmin.length >= 80 ? fromAdmin : legacy?.longDescription || summary;
+    const about = fromAdmin || legacy?.longDescription || summary;
     return {
       id: apiRoom?.id ?? legacy!.id,
       name: apiRoom?.name ?? legacy!.name,
