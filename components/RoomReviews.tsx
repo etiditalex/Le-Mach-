@@ -75,7 +75,7 @@ export default function RoomReviews({
   };
 
   return (
-    <section id="guest-reviews" className="scroll-mt-28 rounded-lg bg-white p-6 shadow-md">
+    <section id="guest-reviews" className="scroll-mt-28 rounded-lg border border-gray-200 bg-white p-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h2 className="font-sans text-2xl font-bold text-gray-800">Guest reviews</h2>
         {!loading && count > 0 && average != null && (

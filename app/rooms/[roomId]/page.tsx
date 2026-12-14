@@ -70,6 +70,17 @@ const rooms = {
   },
 };
 
+const MAPS_URL = "https://maps.app.goo.gl/DJ5xViaKukbF5uHd8";
+const MAP_EMBED = "https://www.google.com/maps?q=B69+Highway,+Kilifi+County,+Kenya&output=embed";
+
+function scoreLabel(average: number) {
+  if (average >= 4.5) return "Exceptional";
+  if (average >= 4) return "Very good";
+  if (average >= 3.5) return "Good";
+  if (average >= 3) return "Pleasant";
+  return "Fair";
+}
+
 const fallbackFeatures = [
   { icon: Bed, text: "Comfortable bedding", description: "Quality linens for a restful stay" },
   { icon: Users, text: "Spacious layout", description: "Roomy accommodation for your group" },
@@ -152,128 +163,134 @@ export default function RoomDetailPage() {
     );
   }
 
+  const latestReview = guestReviews.reviews?.[0];
+  const quote = latestReview?.comment?.trim() ?? "";
+  const shortQuote = quote.length > 140 ? `${quote.slice(0, 137).trimEnd()}…` : quote;
+
   return (
-    <main>
+    <main className="bg-white">
       <Header />
-      <div className="pt-24 pb-12 min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-white pb-16 pt-24">
         <div className="container mx-auto px-4">
-          {/* Back Button */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="mb-6"
-          >
-            <Link
-              href="/rooms"
-              className="inline-flex items-center gap-2 text-gray-600 hover:text-primary transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
+            <Link href="/rooms" className="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-primary">
+              <ArrowLeft className="h-4 w-4" />
               Back to Rooms
             </Link>
+            <h1 className="mt-3 font-sans text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{room.name}</h1>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-600">
+              <MapPin className="h-4 w-4 text-primary" />
+              Le Mach Hotel · B69 Highway, Kilifi County
+            </p>
           </motion.div>
 
-          {/* Room Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <h1 className="mb-4 font-sans text-4xl font-bold leading-tight text-primary sm:text-5xl">{room.name}</h1>
-            <div className="mb-4 flex items-baseline gap-2">
-              <span className="text-sm text-gray-500">From</span>
-              <span className="text-4xl font-bold text-primary">
-                KSh {room.price.toLocaleString()}
-              </span>
-              <span className="text-gray-500">per night</span>
-            </div>
-            {!guestReviews.loading && guestReviews.count > 0 && guestReviews.average != null ? (
-              <a href="#guest-reviews" className="mb-4 inline-flex items-center gap-2 text-gray-700">
-                <StarRating value={guestReviews.average} />
-                <span>
-                  {guestReviews.average.toFixed(1)} · {guestReviews.count}{" "}
-                  {guestReviews.count === 1 ? "review" : "reviews"}
-                </span>
-              </a>
-            ) : !guestReviews.loading ? (
-              <a href="#guest-reviews" className="mb-4 inline-block text-sm text-gray-500">
-                No reviews yet
-              </a>
-            ) : null}
-            <p className="text-xl text-gray-600">{room.description}</p>
-            <Link
-              href={`/booking?room=${room.id}`}
-              className="mt-6 inline-flex rounded-lg bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark"
-            >
-              Book this room
-            </Link>
-          </motion.div>
-
-          {/* Image Gallery */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mb-12"
-          >
+          <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
             <RoomGallery name={room.name} images={room.images} />
-          </motion.div>
-
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {/* Main Content */}
-            <div className="order-2 space-y-8 lg:order-1 lg:col-span-2">
-              {/* Description */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="bg-white p-6 rounded-lg shadow-md"
-              >
-                <h2 className="text-2xl font-sans font-bold text-gray-800 mb-4">About This Room</h2>
-                <p className="text-gray-600 leading-relaxed">{room.longDescription}</p>
-              </motion.div>
-
-              {/* Features */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="bg-white p-6 rounded-lg shadow-md"
-              >
-                <h2 className="text-2xl font-sans font-bold text-gray-800 mb-6">Room Features</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {room.features.map((feature, index) => (
-                    <div key={index} className="flex items-start gap-3">
-                      <div className="bg-primary/10 p-2 rounded-lg">
-                        <feature.icon className="w-5 h-5 text-primary" />
-                      </div>
+            <div className="flex h-full flex-col gap-3">
+              <section className="rounded-lg border border-gray-200 bg-white p-4">
+                {!guestReviews.loading && guestReviews.count > 0 && guestReviews.average != null ? (
+                  <>
+                    <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-semibold text-gray-800 mb-1">{feature.text}</h3>
-                        <p className="text-sm text-gray-600">{feature.description}</p>
+                        <p className="font-sans text-lg font-bold text-gray-900">{scoreLabel(guestReviews.average)}</p>
+                        <a href="#guest-reviews" className="text-sm text-gray-500 hover:text-primary">
+                          {guestReviews.count} {guestReviews.count === 1 ? "review" : "reviews"}
+                        </a>
                       </div>
+                      <p className="rounded-md bg-primary px-2 py-1 text-lg font-bold leading-none text-white">
+                        {guestReviews.average.toFixed(1)}
+                      </p>
                     </div>
-                  ))}
-                </div>
-              </motion.div>
+                    {shortQuote && (
+                      <a href="#guest-reviews" className="mt-4 block border-t border-gray-100 pt-4">
+                        <p className="text-sm font-semibold leading-relaxed text-gray-800">“{shortQuote}”</p>
+                        <p className="mt-3 flex items-center gap-2 text-sm text-gray-600">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-logo text-sm font-semibold text-primary">
+                            {latestReview?.guestName.slice(0, 1).toUpperCase()}
+                          </span>
+                          {latestReview?.guestName}
+                        </p>
+                      </a>
+                    )}
+                    <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-sm">
+                      <span className="text-gray-700">Guests</span>
+                      <span className="font-semibold text-gray-900">{guestReviews.average.toFixed(1)}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div>
+                    <p className="font-sans text-lg font-bold text-gray-900">Guest reviews</p>
+                    <p className="mt-1 text-sm text-gray-500">
+                      {guestReviews.loading ? "Loading reviews…" : "No reviews yet"}
+                    </p>
+                    <a href="#guest-reviews" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
+                      Write a review
+                    </a>
+                  </div>
+                )}
+              </section>
 
-              {/* Room Details */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="bg-white p-6 rounded-lg shadow-md"
-              >
-                <h2 className="text-2xl font-sans font-bold text-gray-800 mb-6">Room Details</h2>
-                <div className="grid grid-cols-2 gap-6">
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">Room Size</p>
-                    <p className="text-lg font-semibold text-gray-800">{room.size}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">View</p>
-                    <p className="text-lg font-semibold text-gray-800">{room.view}</p>
+              <div className="relative min-h-[220px] flex-1 overflow-hidden rounded-lg border border-gray-200">
+                <iframe
+                  src={MAP_EMBED}
+                  title="Le Mach Hotel on the B69 Highway, Kilifi County"
+                  className="absolute inset-0 h-full w-full"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-primary-dark"
+                >
+                  Show on map
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <section className="mt-10">
+            <h2 className="mb-4 font-sans text-2xl font-bold text-gray-900">Room highlights</h2>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {room.features.map((feature, index) => (
+                <div key={index} className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
+                  <feature.icon className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-gray-900">{feature.text}</p>
+                    <p className="text-sm text-gray-500">{feature.description}</p>
                   </div>
                 </div>
-              </motion.div>
+              ))}
+              <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
+                <MapPin className="h-6 w-6 shrink-0 text-primary" aria-hidden />
+                <div>
+                  <p className="font-semibold text-gray-900">{room.view}</p>
+                  <p className="text-sm text-gray-500">{room.size}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="order-2 space-y-10 lg:order-1">
+              <section>
+                <h2 className="mb-4 font-sans text-2xl font-bold text-gray-900">About this room</h2>
+                <div className="space-y-4 text-[15px] leading-7 text-gray-700">
+                  <p>
+                    <span className="font-bold text-gray-900">The room: </span>
+                    {room.longDescription}
+                  </p>
+                  <p>
+                    <span className="font-bold text-gray-900">What is included: </span>
+                    {room.features.map((feature) => feature.text).join(", ")}. {room.description}
+                  </p>
+                  <p>
+                    <span className="font-bold text-gray-900">Kilifi: </span>
+                    Le Mach Hotel is just off the B69 Highway in Kilifi County. Check-in is from 2:00 PM and check-out is by 11:00 AM.
+                  </p>
+                </div>
+              </section>
 
               <RoomReviews
                 roomId={room.id}
@@ -284,59 +301,40 @@ export default function RoomDetailPage() {
               />
             </div>
 
-            {/* Booking Sidebar */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.5 }}
-              className="order-1 lg:order-2 lg:col-span-1"
-            >
-              <div id="book" className="sticky top-24 scroll-mt-28 rounded-lg bg-white p-6 shadow-md">
-                <h2 className="text-2xl font-sans font-bold text-primary mb-6">Book This Room</h2>
-                
-                <div className="space-y-4 mb-6">
-                  <div className="flex items-center gap-3 text-gray-600">
-                    <MapPin className="w-5 h-5 text-primary" />
-                    <span className="text-sm">B69 Highway, Kilifi County</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-600">
-                    <Clock className="w-5 h-5 text-primary" />
-                    <span className="text-sm">Check-in: 2:00 PM | Check-out: 11:00 AM</span>
-                  </div>
-                </div>
-
-                <div className="border-t border-b py-4 mb-6">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-gray-600">Price per night</span>
-                    <span className="text-2xl font-bold text-primary">
-                      KSh {room.price.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
-
+            <aside className="order-1 lg:order-2">
+              <div id="book" className="scroll-mt-28 rounded-lg border border-gray-200 bg-logo/40 p-5 lg:sticky lg:top-24">
+                <h2 className="font-sans text-xl font-bold text-gray-900">
+                  KSh {room.price.toLocaleString()}
+                  <span className="ml-1 text-base font-normal text-gray-600">a night</span>
+                </h2>
+                <ul className="mt-4 space-y-3 text-sm text-gray-700">
+                  <li className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>B69 Highway, Kilifi County. About an hour and a half from Mombasa.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>Check-in from 2:00 PM. Check-out by 11:00 AM.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>Free cancellation up to 24 hours before check-in.</span>
+                  </li>
+                </ul>
                 <Link
                   href={`/booking?room=${room.id}`}
-                  className="w-full bg-logo text-primary px-6 py-4 rounded-lg font-semibold hover:bg-primary hover:text-white transition-all shadow-md text-center block"
+                  className="mt-5 block rounded-lg border-2 border-primary bg-white px-4 py-3 text-center font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
                 >
-                  Book Now
+                  Book this room
                 </Link>
-
-                <div className="mt-6 space-y-3">
-                  <div className="flex items-start gap-2 text-sm text-gray-600">
-                    <Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Free cancellation up to 24 hours before check-in</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-sm text-gray-600">
-                    <Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Best price guarantee</span>
-                  </div>
-                  <div className="flex items-start gap-2 text-sm text-gray-600">
-                    <Check className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Instant confirmation</span>
-                  </div>
-                </div>
+                {!guestReviews.loading && guestReviews.average != null && (
+                  <p className="mt-4 flex items-center gap-2 text-sm text-gray-600">
+                    <StarRating value={guestReviews.average} />
+                    <span>{guestReviews.average.toFixed(1)} from guests</span>
+                  </p>
+                )}
               </div>
-            </motion.div>
+            </aside>
           </div>
         </div>
       </div>
