@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Loader2, Pencil, Trash2, X } from "lucide-react";
 import StarRating from "@/components/StarRating";
-import { MAX_ROOM_IMAGES, publicRoomImageUrls } from "@/lib/room-images";
+import { editableRoomImageUrls, isStarterRoomPhoto, MAX_ROOM_IMAGES, publicRoomImageUrls } from "@/lib/room-images";
 import type { PublicRoomReview } from "@/lib/room-reviews";
 
 type Room = {
@@ -110,7 +110,7 @@ export default function RoomsPanel() {
       description: r.description ?? "",
       price_per_night: String(r.price_per_night),
     });
-    const urls = publicRoomImageUrls({
+    const urls = editableRoomImageUrls({
       id: r.id,
       image: r.image,
       images: r.images,
@@ -202,6 +202,7 @@ export default function RoomsPanel() {
       );
 
       if (editingId) {
+        const uploads = images.filter((url) => !isStarterRoomPhoto(url, editingId));
         const res = await fetch(`/api/admin/rooms/${encodeURIComponent(editingId)}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -209,7 +210,7 @@ export default function RoomsPanel() {
             name: form.name,
             description: form.description,
             price_per_night: Number(form.price_per_night),
-            images,
+            ...(uploads.length ? { images: uploads } : {}),
           }),
         });
         const data = (await res.json()) as { error?: string };
@@ -278,9 +279,8 @@ export default function RoomsPanel() {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <p className="text-[16px] font-normal leading-5 tracking-normal text-gray-500">
-        Add up to {MAX_ROOM_IMAGES} photos for each room, including standard, studio, and family. The first photo is
-        the cover. Guests see the full set, the description, the nightly price, ratings, comments, and booking on the
-        room page.
+        Add up to {MAX_ROOM_IMAGES} photos for each room, including standard, studio, and family. Saving replaces the
+        original photos on the public room lists and room page. The first photo is the cover.
       </p>
 
       {err && (
@@ -457,18 +457,20 @@ export default function RoomsPanel() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {rooms.map((r) => {
-                const count = publicRoomImageUrls({
+                const guestPhotos = publicRoomImageUrls({
                   id: r.id,
                   image: r.image,
                   images: r.images,
                   imagesManaged: r.images_managed === true,
-                }).length;
+                });
+                const count = guestPhotos.length;
+                const thumb = guestPhotos[0] || r.image;
                 return (
                   <tr key={r.id} className={editingId === r.id ? "bg-amber-50/50" : ""}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-gray-100">
-                          <Image src={r.image} alt="" fill className="object-cover" unoptimized />
+                          <Image src={thumb} alt="" fill className="object-cover" unoptimized />
                         </div>
                         <span className="text-[15px] font-medium tracking-normal text-gray-900">{r.name}</span>
                       </div>

@@ -103,31 +103,87 @@ export function parseRoomImages(value: unknown): { images: string[] } | { error:
   return { images };
 }
 
-/** Photos guests should see. A saved gallery replaces the starter set. */
-export function publicRoomImageUrls(room: RoomImageSource): string[] {
-  const stored = coerceImageList(room.images)
-    .map((url) => url.trim())
-    .filter(isSafeImageUrl);
-  const cover = room.image?.trim() ?? "";
-  const unique = (urls: string[]) => {
-    const seen = new Set<string>();
-    const out: string[] = [];
-    for (const url of urls) {
-      if (!isSafeImageUrl(url) || seen.has(url)) continue;
-      seen.add(url);
-      out.push(url);
-      if (out.length >= MAX_ROOM_IMAGES) break;
-    }
-    return out;
-  };
-
-  if (room.imagesManaged) {
-    if (stored.length) return unique(stored);
-    if (cover) return unique([cover]);
+function uniqueImageUrls(urls: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const url of urls) {
+    const trimmed = url.trim();
+    const key = assetKey(trimmed);
+    if (!isSafeImageUrl(trimmed) || seen.has(key)) continue;
+    seen.add(key);
+    out.push(trimmed);
+    if (out.length >= MAX_ROOM_IMAGES) break;
   }
+  return out;
+}
+
+/** Cloudinary public id, so the same photo with a different size still counts as the old one. */
+function assetKey(url: string): string {
+  const path = url.split("?")[0] ?? url;
+  const file = path.split("/").pop() ?? path;
+  return file.replace(/\.[a-z0-9]+$/i, "");
+}
+
+function starterKeys(roomId: string): Set<string> {
+  return new Set((LEGACY_GALLERIES[roomId] ?? []).map(assetKey));
+}
+
+export function isStarterRoomPhoto(url: string, roomId: string): boolean {
+  const keys = starterKeys(roomId);
+  return keys.size > 0 && keys.has(assetKey(url));
+}
+
+/**
+ * Photos guests should see.
+ * A photo uploaded in admin replaces the original gallery for that room.
+ * Until then, the original gallery stays.
+ */
+export function publicRoomImageUrls(room: RoomImageSource): string[] {
+  const stored = uniqueImageUrls(coerceImageList(room.images));
+  const cover = room.image?.trim() ?? "";
+  const ordered = uniqueImageUrls(cover ? [cover, ...stored] : stored);
+  const uploads = ordered.filter((url) => !isStarterRoomPhoto(url, room.id));
+
+  if (uploads.length) return uploads;
 
   const legacy = LEGACY_GALLERIES[room.id] ?? [];
-  return unique([cover, ...stored, ...legacy]);
+  if (!ordered.length) return legacy.slice(0, MAX_ROOM_IMAGES);
+  if (!legacy.length) return ordered;
+  return uniqueImageUrls([...ordered, ...legacy]);
+}
+
+export function uploadedRoomPhotos(
+  rooms: Array<RoomImageSource & { name?: string }>
+): { id: string; src: string; alt: string; title: string }[] {
+  return rooms.flatMap((room) => {
+    const urls = publicRoomImageUrls(room).filter((url) => !isStarterRoomPhoto(url, room.id));
+    const name = room.name?.trim() || "Room";
+    return urls.map((src, index) => ({
+      id: `upload-${room.id}-${index}`,
+      src,
+      alt: `${name} photo ${index + 1}`,
+      title: name,
+    }));
+  });
+}
+
+/** True when this URL is an original photo for a room that now has an admin upload. */
+export function isReplacedStarterPhoto(src: string, rooms: RoomImageSource[]): boolean {
+  return rooms.some((room) => {
+    const published = publicRoomImageUrls(room);
+    const hasUpload = published.some((url) => !isStarterRoomPhoto(url, room.id));
+    return hasUpload && isStarterRoomPhoto(src, room.id);
+  });
+}
+
+/** Photos shown in the admin editor: saved uploads, without the original gallery mixed back in. */
+export function editableRoomImageUrls(room: RoomImageSource): string[] {
+  const published = publicRoomImageUrls(room);
+  const uploads = published.filter((url) => !isStarterRoomPhoto(url, room.id));
+  if (uploads.length) return uploads;
+  const cover = room.image?.trim() ?? "";
+  if (isSafeImageUrl(cover)) return [cover];
+  return published.slice(0, 1);
 }
 
 export function missingRoomMediaSchema(

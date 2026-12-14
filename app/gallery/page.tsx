@@ -1,22 +1,57 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { galleryImages, galleryCategories, type GalleryImage } from "@/data/galleryImages";
+import { usePublicRooms } from "@/hooks/usePublicRooms";
+import { isReplacedStarterPhoto, uploadedRoomPhotos } from "@/lib/room-images";
 
 export default function GalleryPage() {
+  const rooms = usePublicRooms();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
+  const images = useMemo(() => {
+    if (!rooms) return galleryImages;
+    const specs = rooms.map((room) => ({
+      id: room.id,
+      name: room.name,
+      image: room.images[0]?.src,
+      images: room.images.map((photo) => photo.src),
+    }));
+    const uploads = uploadedRoomPhotos(specs);
+    if (!uploads.length) return galleryImages;
+    const kept = galleryImages.filter(
+      (image) => image.category !== "rooms" || !isReplacedStarterPhoto(image.src, specs)
+    );
+    const roomPhotos: GalleryImage[] = [
+      ...uploads.map((photo) => ({ ...photo, category: "rooms" as const })),
+      ...kept.filter((image) => image.category === "rooms"),
+    ];
+    return [...roomPhotos, ...kept.filter((image) => image.category !== "rooms")];
+  }, [rooms]);
+
+  const categories = useMemo(
+    () =>
+      galleryCategories.map((category) => ({
+        ...category,
+        count:
+          category.id === "all"
+            ? images.length
+            : images.filter((image) => image.category === category.id).length,
+      })),
+    [images]
+  );
+
   const filteredImages =
     selectedCategory === "all"
-      ? galleryImages
-      : galleryImages.filter((img) => img.category === selectedCategory);
+      ? images
+      : images.filter((img) => img.category === selectedCategory);
 
   const openLightbox = (image: GalleryImage) => {
     const index = filteredImages.findIndex((img) => img.id === image.id);
@@ -84,7 +119,7 @@ export default function GalleryPage() {
             transition={{ delay: 0.1 }}
             className="flex flex-wrap justify-center gap-3 mb-12"
           >
-            {galleryCategories.map((category) => (
+            {categories.map((category) => (
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}

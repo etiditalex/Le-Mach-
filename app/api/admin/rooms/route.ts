@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
 import { getServiceSupabase } from "@/lib/supabase/service";
-import { missingRoomMediaSchema, parseRoomImages, ROOM_MEDIA_MIGRATION } from "@/lib/room-images";
+import { isStarterRoomPhoto, missingRoomMediaSchema, parseRoomImages, ROOM_MEDIA_MIGRATION } from "@/lib/room-images";
 import { slugify } from "@/lib/slug";
 
 export const runtime = "nodejs";
@@ -47,6 +47,8 @@ export async function POST(req: Request) {
   const description = (body.description ?? "").trim();
   const parsed = parseRoomImages(body.images ?? (body.image ? [body.image] : []));
   if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const uploads = parsed.images.filter((url) => !isStarterRoomPhoto(url, id));
+  const images = uploads.length ? uploads : parsed.images;
 
   const sb = getServiceSupabase();
   const { error } = await sb.from("rooms").insert({
@@ -54,8 +56,8 @@ export async function POST(req: Request) {
     name,
     description,
     price_per_night: Math.floor(price),
-    image: parsed.images[0],
-    images: parsed.images,
+    image: images[0],
+    images,
     images_managed: true,
   });
 

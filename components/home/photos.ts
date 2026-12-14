@@ -3,7 +3,7 @@ export function cld(path: string, width = 1600) {
 }
 
 export const photos = {
-  gardens: cld("v1773406693/LEMACHGARDENS136of562_u52vrl.jpg", 2000),
+  gardens: cld("v1797230664/20261212_135100-100kb_thbtxb.jpg", 2000),
   gardensWalk: cld("v1773406693/LEMACHGARDENS12of562_ddnbmc.jpg", 1800),
   pool: cld("v1756012069/images_11_zaumgq.jpg", 1800),
   poolDeck: cld("v1756014497/IMG_2954_y59iig.jpg", 1600),

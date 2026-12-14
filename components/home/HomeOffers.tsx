@@ -1,9 +1,14 @@
+"use client";
+
 import Image from "next/image";
+import { usePublicRooms } from "@/hooks/usePublicRooms";
+import { isStarterRoomPhoto } from "@/lib/room-images";
 import { photos } from "./photos";
 import { GoldButton, SectionTitle, SnapCarousel } from "./ui";
 
 const offers = [
   {
+    roomId: "standard",
     title: "Standard Room",
     detail: "From KSh 4,500 a night",
     image: photos.standard,
@@ -11,6 +16,7 @@ const offers = [
     href: "/booking?room=standard",
   },
   {
+    roomId: "deluxe",
     title: "Deluxe Room",
     detail: "Two bedrooms · from KSh 8,000",
     image: photos.deluxe,
@@ -18,6 +24,7 @@ const offers = [
     href: "/booking?room=deluxe",
   },
   {
+    roomId: "family",
     title: "Family Suite",
     detail: "Breakfast included · KSh 10,000",
     image: photos.family,
@@ -25,6 +32,7 @@ const offers = [
     href: "/booking?room=family",
   },
   {
+    roomId: "",
     title: "Meetings",
     detail: "Boardrooms and celebrations",
     image: photos.boardroom,
@@ -34,6 +42,14 @@ const offers = [
 ];
 
 export default function HomeOffers() {
+  const rooms = usePublicRooms();
+  const cards = offers.map((offer) => {
+    if (!offer.roomId || !rooms) return offer;
+    const cover = rooms.find((room) => room.id === offer.roomId)?.images[0]?.src;
+    if (!cover || isStarterRoomPhoto(cover, offer.roomId)) return offer;
+    return { ...offer, image: cover };
+  });
+
   return (
     <section className="bg-white px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
       <div className="mx-auto max-w-6xl">
@@ -42,7 +58,7 @@ export default function HomeOffers() {
           Take advantage of our room rates, from a standard room to the family suite with breakfast.
         </p>
         <SnapCarousel label="offers">
-          {offers.map((offer) => (
+          {cards.map((offer) => (
             <article
               key={offer.title}
               className="relative aspect-[3/4] w-[78%] max-w-[320px] shrink-0 snap-start overflow-hidden sm:w-[300px]"

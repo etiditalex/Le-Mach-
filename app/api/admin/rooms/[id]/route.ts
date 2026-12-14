@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
-import { missingRoomMediaSchema, parseRoomImages, ROOM_MEDIA_MIGRATION } from "@/lib/room-images";
+import { isStarterRoomPhoto, missingRoomMediaSchema, parseRoomImages, ROOM_MEDIA_MIGRATION } from "@/lib/room-images";
 import { getServiceSupabase } from "@/lib/supabase/service";
 
 export const runtime = "nodejs";
@@ -35,9 +35,12 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (body.images !== undefined) {
     const parsed = parseRoomImages(body.images);
     if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
-    row.images = parsed.images;
-    row.image = parsed.images[0];
-    row.images_managed = true;
+    const uploads = parsed.images.filter((url) => !isStarterRoomPhoto(url, params.id));
+    if (uploads.length) {
+      row.images = uploads;
+      row.image = uploads[0];
+      row.images_managed = true;
+    }
   } else if (body.image !== undefined) {
     row.image = body.image.trim();
   }

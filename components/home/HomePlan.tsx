@@ -39,7 +39,7 @@ export default function HomePlan() {
       <div className="relative min-h-[320px]">
         <Image
           src={photos.gardens}
-          alt="Arrival among the gardens at Le Mach Hotel"
+          alt="Le Mach Hotel building and gardens in Kilifi County"
           fill
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="object-cover"

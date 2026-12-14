@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { menuItems as staticMenuItems } from "@/data/menuItems";
 import type { MenuItem } from "@/context/CartContext";
 import type { BarBrandRecord } from "@/lib/hotel-types";
+import { publicRoomImageUrls } from "@/lib/room-images";
 import { DEFAULT_SIGNAGE_YOUTUBE } from "@/lib/site";
 import { youtubeVideoIdFromInput, youtubeVideoIdsFromInput, youtubeSignageEmbedUrl } from "@/lib/youtube";
 
@@ -290,7 +291,14 @@ function SignageContent() {
 
         if (roomsRes.status === "fulfilled" && roomsRes.value.ok) {
           const roomsJson = (await roomsRes.value.json()) as {
-            rooms?: { id: string; name: string; pricePerNight: number; image: string }[];
+            rooms?: {
+              id: string;
+              name: string;
+              pricePerNight: number;
+              image: string;
+              images?: string[];
+              imagesManaged?: boolean;
+            }[];
           };
           if (Array.isArray(roomsJson.rooms) && roomsJson.rooms.length > 0) {
             setRooms(
@@ -298,7 +306,13 @@ function SignageContent() {
                 id: r.id,
                 name: r.name,
                 price: r.pricePerNight,
-                image: r.image,
+                image:
+                  publicRoomImageUrls({
+                    id: r.id,
+                    image: r.image,
+                    images: r.images,
+                    imagesManaged: r.imagesManaged,
+                  })[0] || r.image,
               }))
             );
           }

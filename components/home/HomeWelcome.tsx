@@ -27,7 +27,7 @@ export default function HomeWelcome() {
         <div className="relative aspect-[16/8] overflow-hidden shadow-[0_18px_40px_rgba(0,0,0,0.12)]">
           <Image
             src={photos.gardens}
-            alt="Le Mach Hotel gardens and courtyard in Kilifi County"
+            alt="Le Mach Hotel building and gardens in Kilifi County"
             fill
             sizes="(min-width: 1024px) 1024px, 100vw"
             className="object-cover"

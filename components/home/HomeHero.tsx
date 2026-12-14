@@ -1,39 +1,47 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { usePublicRooms } from "@/hooks/usePublicRooms";
+import { isStarterRoomPhoto } from "@/lib/room-images";
 import { photos } from "./photos";
 import { GoldButton } from "./ui";
 
-const slides = [
-  {
-    image: photos.gardens,
-    kicker: "Kilifi welcomes you",
-    script: "Stay with us",
-  },
-  {
-    image: photos.pool,
-    kicker: "Stay a while",
-    script: "Gardens and pool",
-  },
-  {
-    image: photos.food,
-    kicker: "Dine at Le Mach",
-    script: "A table in Kilifi",
-  },
-  {
-    image: photos.deluxeAlt,
-    kicker: "Your room",
-    script: "Comfort each night",
-  },
-  {
-    image: photos.boardroom,
-    kicker: "Meet and celebrate",
-    script: "Space for the day",
-  },
-];
-
 export default function HomeHero() {
+  const rooms = usePublicRooms();
+  const deluxeCover = rooms?.find((room) => room.id === "deluxe")?.images[0]?.src;
+  const roomImage =
+    deluxeCover && !isStarterRoomPhoto(deluxeCover, "deluxe") ? deluxeCover : photos.deluxeAlt;
+  const slides = useMemo(
+    () => [
+      {
+        image: photos.gardens,
+        kicker: "Kilifi welcomes you",
+        script: "Stay with us",
+      },
+      {
+        image: photos.pool,
+        kicker: "Stay a while",
+        script: "Gardens and pool",
+      },
+      {
+        image: photos.food,
+        kicker: "Dine at Le Mach",
+        script: "A table in Kilifi",
+      },
+      {
+        image: roomImage,
+        kicker: "Your room",
+        script: "Comfort each night",
+      },
+      {
+        image: photos.boardroom,
+        kicker: "Meet and celebrate",
+        script: "Space for the day",
+      },
+    ],
+    [roomImage]
+  );
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
 
@@ -47,7 +55,7 @@ export default function HomeHero() {
       setIndex((current) => (current + 1) % slides.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, slides.length]);
 
   const slide = slides[index];
 
@@ -60,7 +68,7 @@ export default function HomeHero() {
     <section aria-label="Le Mach Hotel" className="relative mt-20 h-[68svh] min-h-[380px] overflow-hidden bg-stone-900 text-white sm:mt-24 sm:h-[72svh] sm:min-h-[460px]">
       {slides.map((item, slideIndex) => (
         <div
-          key={item.image}
+          key={`${item.script}-${slideIndex}`}
           className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
             slideIndex === index ? "opacity-100" : "opacity-0"
           }`}

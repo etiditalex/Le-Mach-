@@ -6,6 +6,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Calendar, Users, Utensils, Wifi, Waves, Heart, Sparkles, Gift, Star, Check, ArrowRight, Clock, FileText, AlertCircle, Bed, Droplet, Wind } from "lucide-react";
 import Image from "next/image";
+import { usePublicRooms } from "@/hooks/usePublicRooms";
+import { isStarterRoomPhoto } from "@/lib/room-images";
 
 const cld = (src: string, transform: string) =>
   src.replace("/image/upload/", `/image/upload/${transform}/`);
@@ -132,6 +134,15 @@ const termsCategories = [
 ];
 
 export default function DealsPage() {
+  const rooms = usePublicRooms();
+  const coverFor = (id: string, fallback: string) => {
+    const cover = rooms?.find((room) => room.id === id)?.images[0]?.src;
+    if (cover && !isStarterRoomPhoto(cover, id)) return cover;
+    return fallback;
+  };
+  const featured = { ...featuredDeal, image: coverFor(featuredDeal.id, featuredDeal.image) };
+  const listedDeals = deals.map((deal) => ({ ...deal, image: coverFor(deal.id, deal.image) }));
+
   return (
     <main>
       <Header />
@@ -171,23 +182,23 @@ export default function DealsPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2">
                 <div className="relative h-64 lg:h-auto">
                   <Image
-                    src={featuredDeal.image}
-                    alt={featuredDeal.title}
+                    src={featured.image}
+                    alt={featured.title}
                     fill
                     className="object-cover"
                   />
                   <div className="absolute top-4 left-4">
                     <span className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
-                      {featuredDeal.badge}
+                      {featured.badge}
                     </span>
                   </div>
                 </div>
                 <div className="p-5 text-white sm:p-8 lg:p-12">
-                  <h2 className="mb-4 font-sans text-3xl font-bold sm:text-4xl">{featuredDeal.title}</h2>
-                  <p className="text-lg mb-6 opacity-90">{featuredDeal.description}</p>
+                  <h2 className="mb-4 font-sans text-3xl font-bold sm:text-4xl">{featured.title}</h2>
+                  <p className="text-lg mb-6 opacity-90">{featured.description}</p>
                   
                   <div className="grid grid-cols-2 gap-4 mb-6">
-                    {featuredDeal.features.map((feature, index) => (
+                    {featured.features.map((feature, index) => (
                       <div key={index} className="flex min-w-0 items-center gap-2">
                         <feature.icon className="h-5 w-5 shrink-0" />
                         <span className="text-sm leading-snug">{feature.text}</span>
@@ -199,13 +210,13 @@ export default function DealsPage() {
                     <div>
                       <span className="text-sm opacity-75">Price per night</span>
                       <div className="text-4xl font-bold">
-                        KSh {featuredDeal.price.toLocaleString()}
+                        KSh {featured.price.toLocaleString()}
                       </div>
                     </div>
                   </div>
 
                   <Link
-                    href={`/booking?room=${featuredDeal.id}`}
+                    href={`/booking?room=${featured.id}`}
                     className="inline-block bg-white text-primary px-8 py-4 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
                   >
                     Book This Room
@@ -226,7 +237,7 @@ export default function DealsPage() {
               Choose Your Room
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {deals.map((deal, index) => (
+              {listedDeals.map((deal, index) => (
                 <motion.div
                   key={deal.id}
                   initial={{ opacity: 0, y: 20 }}
