@@ -135,13 +135,21 @@ const termsCategories = [
 
 export default function DealsPage() {
   const rooms = usePublicRooms();
-  const coverFor = (id: string, fallback: string) => {
-    const cover = rooms?.find((room) => room.id === id)?.images[0]?.src;
-    if (cover && !isStarterRoomPhoto(cover, id)) return cover;
-    return fallback;
+  const withSavedRoom = <T extends { id: string; badge: string; title: string; price: number; image: string }>(deal: T): T => {
+    const room = rooms?.find((item) => item.id === deal.id);
+    const cover = room?.images[0]?.src;
+    const image = cover && !isStarterRoomPhoto(cover, deal.id) ? cover : deal.image;
+    if (!room) return { ...deal, image };
+    return {
+      ...deal,
+      badge: room.name,
+      title: room.name,
+      price: room.price,
+      image,
+    };
   };
-  const featured = { ...featuredDeal, image: coverFor(featuredDeal.id, featuredDeal.image) };
-  const listedDeals = deals.map((deal) => ({ ...deal, image: coverFor(deal.id, deal.image) }));
+  const featured = withSavedRoom(featuredDeal);
+  const listedDeals = deals.map((deal) => withSavedRoom(deal));
 
   return (
     <main>

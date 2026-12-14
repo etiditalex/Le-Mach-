@@ -41,13 +41,28 @@ const offers = [
   },
 ];
 
+function stayDetail(roomId: string, price: number) {
+  const amount = price.toLocaleString("en-KE");
+  if (roomId === "deluxe") return `Two bedrooms · from KSh ${amount}`;
+  if (roomId === "family") return `Breakfast included · KSh ${amount}`;
+  return `From KSh ${amount} a night`;
+}
+
 export default function HomeOffers() {
   const rooms = usePublicRooms();
   const cards = offers.map((offer) => {
     if (!offer.roomId || !rooms) return offer;
-    const cover = rooms.find((room) => room.id === offer.roomId)?.images[0]?.src;
-    if (!cover || isStarterRoomPhoto(cover, offer.roomId)) return offer;
-    return { ...offer, image: cover };
+    const room = rooms.find((item) => item.id === offer.roomId);
+    if (!room) return offer;
+    const cover = room.images[0]?.src;
+    const image = cover && !isStarterRoomPhoto(cover, offer.roomId) ? cover : offer.image;
+    return {
+      ...offer,
+      title: room.name,
+      detail: stayDetail(offer.roomId, room.price),
+      image,
+      alt: `${room.name} at Le Mach Hotel`,
+    };
   });
 
   return (
@@ -60,7 +75,7 @@ export default function HomeOffers() {
         <SnapCarousel label="offers">
           {cards.map((offer) => (
             <article
-              key={offer.title}
+              key={offer.href}
               className="relative aspect-[3/4] w-[78%] max-w-[320px] shrink-0 snap-start overflow-hidden sm:w-[300px]"
             >
               <Image src={offer.image} alt={offer.alt} fill sizes="320px" className="object-cover" />
