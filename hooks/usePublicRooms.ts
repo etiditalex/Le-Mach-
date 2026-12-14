@@ -4,9 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, Coffee, Droplet, Tv, Users, Utensils, Wifi, Wind } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { RoomRecord } from "@/lib/hotel-types";
-
-const cld = (src: string) =>
-  src.replace("/image/upload/", "/image/upload/f_auto,q_auto,w_1400/");
+import { publicRoomImageUrls } from "@/lib/room-images";
 
 type Amenity = { icon: LucideIcon; label: string };
 
@@ -21,6 +19,13 @@ export type CatalogRoom = {
   amenities: Amenity[];
   images: { src: string; alt: string }[];
 };
+
+function listedPhotos(id: string, name: string) {
+  return publicRoomImageUrls({ id }).map((src, index) => ({
+    src,
+    alt: `${name} photo ${index + 1}`,
+  }));
+}
 
 const sharedAmenities: Amenity[] = [
   { icon: Wifi, label: "Free WiFi" },
@@ -42,24 +47,7 @@ const catalog: CatalogRoom[] = [
       "Our Standard Rooms are thoughtfully designed for a comfortable stay in Kilifi County. Each room has a king-size bed, a private bathroom with hot water, and the essentials for unwinding after a day along the coast.",
     beds: ["King Size"],
     amenities: [{ icon: Users, label: "2 Guests" }, ...sharedAmenities],
-    images: [
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS12of5621_d09e4v.jpg"),
-        alt: "Standard room at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS16of562_ouub2u.jpg"),
-        alt: "Standard room seating at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS7of562_cohiqd.jpg"),
-        alt: "Standard room with a canopy bed at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS8of562_zcckde.jpg"),
-        alt: "Standard room interior at Lemach Hotel",
-      },
-    ],
+    images: listedPhotos("standard", "Standard Room"),
   },
   {
     id: "deluxe",
@@ -71,24 +59,7 @@ const catalog: CatalogRoom[] = [
       "Enjoy more space in our two-bedroom Deluxe Room, ideal for families and small groups. It is offered without bed and breakfast, with a garden view and room to settle in just off the B69 Highway.",
     beds: ["2 Bedrooms"],
     amenities: [{ icon: Users, label: "4 Guests" }, ...sharedAmenities],
-    images: [
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS333of562_kjjury.jpg"),
-        alt: "Deluxe room at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS337of562_ehegod.jpg"),
-        alt: "Deluxe room bedroom at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773405758/LEMACHGARDENS272of562_oerxub.jpg"),
-        alt: "Deluxe room with seating at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS330of562_j5zdhm.jpg"),
-        alt: "Deluxe room interior at Lemach Hotel",
-      },
-    ],
+    images: listedPhotos("deluxe", "Deluxe Room"),
   },
   {
     id: "family",
@@ -105,40 +76,23 @@ const catalog: CatalogRoom[] = [
       { icon: Tv, label: "Living Room" },
       ...sharedAmenities.filter((item) => item.label !== "Smart TV"),
     ],
-    images: [
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS301of562_w5lzhz.jpg"),
-        alt: "Family suite at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS302of562_n3f4y7.jpg"),
-        alt: "Family suite bedroom at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS319of562_fnigu4.jpg"),
-        alt: "Family suite interior at Lemach Hotel",
-      },
-      {
-        src: cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS300of562_uhl0eq.jpg"),
-        alt: "Family suite living space at Lemach Hotel",
-      },
-    ],
+    images: listedPhotos("family", "Family Suite"),
   },
 ];
 
 export function publicRoomCards(rooms: RoomRecord[]): CatalogRoom[] {
   return rooms.map(room => {
     const preset = catalog.find(entry => entry.id === room.id);
-    const gallery = preset?.images ?? [];
     return {
       id: room.id, name: room.name, price: room.pricePerNight,
       view: preset?.view ?? "", size: preset?.size ?? "",
       description: room.description ?? preset?.description ?? "",
       beds: preset?.beds ?? ["Comfortable bedding"],
       amenities: preset?.amenities ?? sharedAmenities,
-      images: room.image
-        ? [{ src: room.image, alt: room.name }, ...gallery.filter(photo => photo.src !== room.image)]
-        : gallery,
+      images: publicRoomImageUrls(room).map((src, index) => ({
+        src,
+        alt: `${room.name} photo ${index + 1}`,
+      })),
     };
   });
 }

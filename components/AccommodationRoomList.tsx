@@ -20,22 +20,24 @@ function RoomFeature({ room }: { room: CatalogRoom }) {
   return (
     <article className="grid items-center gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-12 xl:gap-16">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#EFE8DC]">
-        {photo ? (
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            className="object-cover"
-            sizes="(max-width: 1024px) 100vw, 50vw"
-          />
-        ) : null}
+        <Link href={`/rooms/${room.id}`} className="absolute inset-0 z-0 block" aria-label={`View ${room.name}`}>
+          {photo ? (
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
+          ) : null}
+        </Link>
         {count > 1 ? (
           <>
             <button
               type="button"
               aria-label={`Previous photo of ${room.name}`}
               onClick={() => showPhoto(index - 1)}
-              className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#4A4A4A] shadow-md transition-colors hover:text-primary sm:left-3"
+              className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#4A4A4A] shadow-md transition-colors hover:text-primary sm:left-3"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -43,7 +45,7 @@ function RoomFeature({ room }: { room: CatalogRoom }) {
               type="button"
               aria-label={`Next photo of ${room.name}`}
               onClick={() => showPhoto(index + 1)}
-              className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#4A4A4A] shadow-md transition-colors hover:text-primary sm:right-3"
+              className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#4A4A4A] shadow-md transition-colors hover:text-primary sm:right-3"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -56,7 +58,9 @@ function RoomFeature({ room }: { room: CatalogRoom }) {
           {meta}
         </p>
         <h3 className="mt-2 font-serif text-3xl font-medium text-primary-dark sm:mt-3 sm:text-5xl">
-          {room.name}
+          <Link href={`/rooms/${room.id}`} className="hover:text-primary">
+            {room.name}
+          </Link>
         </h3>
         <p className="mt-4 text-sm text-[#5C5C5C] sm:text-[15px]">
           From{" "}
@@ -93,12 +97,20 @@ function RoomFeature({ room }: { room: CatalogRoom }) {
           ))}
         </ul>
 
-        <Link
-          href={`/booking?room=${room.id}`}
-          className="mt-8 flex min-h-11 w-full items-center justify-center bg-primary px-8 py-3.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-dark sm:inline-flex sm:w-auto sm:tracking-[0.16em]"
-        >
-          Book this room
-        </Link>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link
+            href={`/rooms/${room.id}`}
+            className="flex min-h-11 w-full items-center justify-center border border-primary px-8 py-3.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-primary transition-colors hover:bg-primary hover:text-white sm:w-auto sm:tracking-[0.16em]"
+          >
+            View room
+          </Link>
+          <Link
+            href={`/booking?room=${room.id}`}
+            className="flex min-h-11 w-full items-center justify-center bg-primary px-8 py-3.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-primary-dark sm:w-auto sm:tracking-[0.16em]"
+          >
+            Book this room
+          </Link>
+        </div>
       </div>
     </article>
   );

@@ -21,6 +21,10 @@ export type RoomRecord = {
   name: string;
   pricePerNight: number;
   image: string;
+  /** Saved gallery, up to 20 photos. Empty until an admin saves one. */
+  images?: string[];
+  /** When true, `images` is the gallery guests see. */
+  imagesManaged?: boolean;
   description?: string;
 };
 

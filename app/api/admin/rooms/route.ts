@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-auth";
 import { getServiceSupabase } from "@/lib/supabase/service";
+import { missingRoomMediaSchema, parseRoomImages, ROOM_MEDIA_MIGRATION } from "@/lib/room-images";
 import { slugify } from "@/lib/slug";
 
 export const runtime = "nodejs";
@@ -25,6 +26,7 @@ export async function POST(req: Request) {
     description?: string;
     price_per_night?: number;
     image?: string;
+    images?: unknown;
   };
   try {
     body = (await req.json()) as typeof body;
@@ -38,24 +40,31 @@ export async function POST(req: Request) {
   let id = body.id?.trim().replace(/\s+/g, "");
   if (!id) id = slugify(name);
 
-  const price = Math.max(0, Math.floor(Number(body.price_per_night) || 0));
+  const price = Number(body.price_per_night);
+  if (!Number.isFinite(price) || price < 0) {
+    return NextResponse.json({ error: "Enter a valid nightly price." }, { status: 400 });
+  }
   const description = (body.description ?? "").trim();
-  const image =
-    (body.image ?? "").trim() ||
-    "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&h=800&fit=crop";
+  const parsed = parseRoomImages(body.images ?? (body.image ? [body.image] : []));
+  if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   const sb = getServiceSupabase();
   const { error } = await sb.from("rooms").insert({
     id,
     name,
     description,
-    price_per_night: price,
-    image,
+    price_per_night: Math.floor(price),
+    image: parsed.images[0],
+    images: parsed.images,
+    images_managed: true,
   });
 
   if (error) {
     if (error.code === "23505") {
       return NextResponse.json({ error: "A room with this id already exists." }, { status: 409 });
+    }
+    if (missingRoomMediaSchema(error)) {
+      return NextResponse.json({ error: `Photos could not be saved. ${ROOM_MEDIA_MIGRATION}` }, { status: 500 });
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }

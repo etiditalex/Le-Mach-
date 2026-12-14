@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePublicRooms } from "@/hooks/usePublicRooms";
 import { GoldButton, SectionTitle, SnapCarousel } from "./ui";
 
@@ -22,17 +23,20 @@ export default function HomeRooms() {
               key={room.id}
               className="w-[86%] max-w-[360px] shrink-0 snap-start bg-white shadow-sm sm:w-[340px]"
             >
-              <div className="relative aspect-[4/3]">
+              <Link href={`/rooms/${room.id}`} className="relative block aspect-[4/3]" aria-label={`View ${room.name}`}>
                 {room.images[0] && <Image src={room.images[0].src} alt={room.images[0].alt} fill sizes="360px" className="object-cover" />}
-              </div>
+              </Link>
               <div className="px-6 py-7 text-center">
                 <h3 className="font-display text-[1.85rem] font-medium uppercase leading-none tracking-wide text-[#111]">
-                  {room.name}
+                  <Link href={`/rooms/${room.id}`} className="hover:text-primary">{room.name}</Link>
                 </h3>
                 <p className="mt-3 font-dosis text-xs uppercase tracking-[0.18em] text-primary">{room.beds.join(" · ")}</p>
                 <p className="mt-4 font-dosis text-[15px] leading-7 text-[#555]">{room.description}</p>
                 <p className="mt-4 font-dosis text-sm font-semibold text-[#111]">KSh {room.price.toLocaleString("en-KE")} per night</p>
-                <GoldButton href={`/booking?room=${encodeURIComponent(room.id)}`} className="mt-5">
+                <Link href={`/rooms/${room.id}`} className="mt-4 inline-block font-dosis text-sm uppercase tracking-[0.16em] text-primary hover:text-primary-dark">
+                  View room
+                </Link>
+                <GoldButton href={`/booking?room=${encodeURIComponent(room.id)}`} className="mt-3">
                   Book Now
                 </GoldButton>
               </div>

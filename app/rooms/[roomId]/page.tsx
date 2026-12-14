@@ -3,16 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
-import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Bed, Users, Wifi, Wind, Tv, Coffee, Droplet, Bell, ArrowLeft, Check, MapPin, Clock } from "lucide-react";
-import Image from "next/image";
+import { Bed, Users, Wifi, Wind, Tv, Coffee, Droplet, ArrowLeft, Check, MapPin, Clock } from "lucide-react";
+import Link from "next/link";
+import RoomGallery from "@/components/RoomGallery";
+import RoomReviews from "@/components/RoomReviews";
+import StarRating from "@/components/StarRating";
+import { useRoomReviews } from "@/hooks/useRoomReviews";
 import type { RoomRecord } from "@/lib/hotel-types";
+import { publicRoomImageUrls } from "@/lib/room-images";
 
-const cld = (src: string, transform: string) => src.replace("/image/upload/", `/image/upload/${transform}/`);
-
-/** Extra copy and galleries for legacy slugs; names/prices/descriptions/images still sync from Supabase when loaded. */
+/** Extra copy for the original room pages. Photos come from the saved gallery. */
 const rooms = {
   standard: {
     id: "standard",
@@ -27,16 +29,6 @@ const rooms = {
       { icon: Wifi, text: "Free WiFi", description: "High-speed internet access" },
       { icon: Tv, text: "Smart TV", description: "Entertainment with streaming services" },
       { icon: Wind, text: "Air Conditioning", description: "Climate control for your comfort" },
-    ],
-    images: [
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS12of5621_d09e4v.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS16of562_ouub2u.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837496/LEMACHGARDENS17of562_wefrcn.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS14of562_tkmzvc.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS6of562_x8fn3x.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS11of562_jh9vzn.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS7of562_cohiqd.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773837495/LEMACHGARDENS8of562_zcckde.jpg", "f_auto,q_auto,w_1200"),
     ],
     size: "25 sqm",
     view: "Garden View",
@@ -56,20 +48,6 @@ const rooms = {
       { icon: Tv, text: "Smart TV", description: "Entertainment with streaming services" },
       { icon: Wind, text: "Garden View", description: "Relaxing views of the gardens" },
     ],
-    images: [
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS333of562_kjjury.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS337of562_ehegod.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS339of562_goabil.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS330of562_j5zdhm.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS332of562_u2i6bj.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS328of562_al2oim.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS331of562_jsv5x6.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS317of562_kplmrj.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS319of562_fnigu4.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS302of562_n3f4y7.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS300of562_uhl0eq.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS301of562_w5lzhz.jpg", "f_auto,q_auto,w_1200"),
-    ],
     size: "45 sqm",
     view: "Garden View",
   },
@@ -86,20 +64,6 @@ const rooms = {
       { icon: Tv, text: "Smart TV", description: "Entertainment for the whole family" },
       { icon: Coffee, text: "Kitchenette", description: "Basic kitchen facilities" },
       { icon: Droplet, text: "2 Bathrooms", description: "Two en-suite bathrooms" },
-    ],
-    images: [
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS333of562_kjjury.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS337of562_ehegod.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839990/LEMACHGARDENS339of562_goabil.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS330of562_j5zdhm.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS332of562_u2i6bj.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS328of562_al2oim.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS331of562_jsv5x6.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS317of562_kplmrj.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839989/LEMACHGARDENS319of562_fnigu4.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS302of562_n3f4y7.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS300of562_uhl0eq.jpg", "f_auto,q_auto,w_1200"),
-      cld("https://res.cloudinary.com/dyfnobo9r/image/upload/v1773839988/LEMACHGARDENS301of562_w5lzhz.jpg", "f_auto,q_auto,w_1200"),
     ],
     size: "60 sqm",
     view: "Garden & Pool View",
@@ -118,7 +82,7 @@ export default function RoomDetailPage() {
   const roomId = params.roomId as string;
   const legacy = rooms[roomId as keyof typeof rooms];
   const [apiRoom, setApiRoom] = useState<RoomRecord | null | undefined>(undefined);
-  const [showAllPhotos, setShowAllPhotos] = useState(false);
+  const guestReviews = useRoomReviews(roomId);
 
   useEffect(() => {
     let cancelled = false;
@@ -142,30 +106,22 @@ export default function RoomDetailPage() {
 
   const room = useMemo(() => {
     if (apiRoom === undefined) return null;
-    if (!apiRoom) return null;
-    const legacyImages = legacy?.images ?? [];
-    const images =
-      legacyImages.length > 0
-        ? [apiRoom.image, ...legacyImages.filter((u) => u !== apiRoom.image)]
-        : [apiRoom.image];
+    if (!apiRoom && !legacy) return null;
+    const fromAdmin = (apiRoom?.description ?? "").trim();
+    const summary = fromAdmin || legacy?.description || "";
+    const about = fromAdmin.length >= 80 ? fromAdmin : legacy?.longDescription || summary;
     return {
-      id: apiRoom.id,
-      name: apiRoom.name,
-      price: apiRoom.pricePerNight,
-      description: apiRoom.description ?? "",
-      longDescription: legacy?.longDescription ?? apiRoom.description ?? "",
+      id: apiRoom?.id ?? legacy!.id,
+      name: apiRoom?.name ?? legacy!.name,
+      price: apiRoom?.pricePerNight ?? legacy!.price,
+      description: summary,
+      longDescription: about,
       features: legacy?.features ?? fallbackFeatures,
-      images,
+      images: publicRoomImageUrls(apiRoom ?? { id: roomId }),
       size: legacy?.size ?? "—",
       view: legacy?.view ?? "—",
     };
-  }, [apiRoom, legacy]);
-
-  const visibleImages = useMemo(() => {
-    const initialCount = 3;
-    if (!room) return [];
-    return showAllPhotos ? room.images : room.images.slice(0, initialCount);
-  }, [room, showAllPhotos]);
+  }, [apiRoom, legacy, roomId]);
 
   if (apiRoom === undefined) {
     return (
@@ -223,14 +179,33 @@ export default function RoomDetailPage() {
             className="mb-8"
           >
             <h1 className="mb-4 font-sans text-4xl font-bold leading-tight text-primary sm:text-5xl">{room.name}</h1>
-            <div className="flex items-baseline gap-2 mb-4">
+            <div className="mb-4 flex items-baseline gap-2">
               <span className="text-sm text-gray-500">From</span>
               <span className="text-4xl font-bold text-primary">
                 KSh {room.price.toLocaleString()}
               </span>
               <span className="text-gray-500">per night</span>
             </div>
+            {!guestReviews.loading && guestReviews.count > 0 && guestReviews.average != null ? (
+              <a href="#guest-reviews" className="mb-4 inline-flex items-center gap-2 text-gray-700">
+                <StarRating value={guestReviews.average} />
+                <span>
+                  {guestReviews.average.toFixed(1)} · {guestReviews.count}{" "}
+                  {guestReviews.count === 1 ? "review" : "reviews"}
+                </span>
+              </a>
+            ) : !guestReviews.loading ? (
+              <a href="#guest-reviews" className="mb-4 inline-block text-sm text-gray-500">
+                No reviews yet
+              </a>
+            ) : null}
             <p className="text-xl text-gray-600">{room.description}</p>
+            <Link
+              href={`/booking?room=${room.id}`}
+              className="mt-6 inline-flex rounded-lg bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark"
+            >
+              Book this room
+            </Link>
           </motion.div>
 
           {/* Image Gallery */}
@@ -240,37 +215,12 @@ export default function RoomDetailPage() {
             transition={{ delay: 0.1 }}
             className="mb-12"
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {visibleImages.map((image, index) => (
-                <div key={image} className="relative h-64 rounded-lg overflow-hidden">
-                  <Image
-                    src={image}
-                    alt={`${room.name} - Image ${index + 1}`}
-                    fill
-                    className="object-cover hover:scale-105 transition-transform duration-300"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    priority={index === 0}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {room.images.length > 3 && !showAllPhotos && (
-              <div className="mt-6 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setShowAllPhotos(true)}
-                  className="px-6 py-3 border-2 border-primary text-primary rounded-lg font-semibold hover:bg-primary hover:text-white transition-colors"
-                >
-                  Show more photos
-                </button>
-              </div>
-            )}
+            <RoomGallery name={room.name} images={room.images} />
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {/* Main Content */}
-            <div className="lg:col-span-2 space-y-8">
+            <div className="order-2 space-y-8 lg:order-1 lg:col-span-2">
               {/* Description */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -324,6 +274,14 @@ export default function RoomDetailPage() {
                   </div>
                 </div>
               </motion.div>
+
+              <RoomReviews
+                roomId={room.id}
+                reviews={guestReviews.reviews}
+                average={guestReviews.average}
+                loading={guestReviews.loading}
+                onPosted={() => void guestReviews.reload()}
+              />
             </div>
 
             {/* Booking Sidebar */}
@@ -331,9 +289,9 @@ export default function RoomDetailPage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.5 }}
-              className="lg:col-span-1"
+              className="order-1 lg:order-2 lg:col-span-1"
             >
-              <div className="bg-white p-6 rounded-lg shadow-md sticky top-24">
+              <div id="book" className="sticky top-24 scroll-mt-28 rounded-lg bg-white p-6 shadow-md">
                 <h2 className="text-2xl font-sans font-bold text-primary mb-6">Book This Room</h2>
                 
                 <div className="space-y-4 mb-6">
